@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.4.0';
-const WHATS_NEW = 'มีแท็บ ✨ Claude แนะนำ ที่แถบล่าง ดูประโยคแนะนำวันนี้และชุดก่อนๆ ได้ตลอด กด + เพิ่มทีละประโยคได้';
+const APP_VERSION = '1.5.0';
+const WHATS_NEW = 'เป้าใหม่: พูดวันละ 100 ประโยค ถ้าคลังมีน้อยกว่า 100 แอปจะวนซ้ำให้ครบ เปลี่ยนเป้าได้ที่ ⚙︎ หน้าประวัติ';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -51,7 +51,8 @@ const get = (store, k) => req(tx(store).get(k));
 const DEFAULT_CATS = ['ขายบ๊วย','เช่าชุด','ทักลูกค้า','TikTok','ทั่วไป'];
 let phrases = [], recMeta = [], days = {};
 let cats = LS.get('cats', DEFAULT_CATS);
-let goalN = LS.get('goal', 5);
+let goalN = LS.get('goal', 100);
+if (LS.get('goalV', 0) < 2){ goalN = 100; LS.set('goal', 100); LS.set('goalV', 2); }
 let enGoal = LS.get('enGoal', 100);
 const wc = t => String(t).trim().split(/\s+/).filter(w => /[A-Za-z]/.test(w)).length;
 let filter = 'ทั้งหมด';
@@ -67,34 +68,38 @@ async function loadAll(){
 }
 
 /* ---------- today plan ---------- */
+// คิวประโยควันนี้ (วนซ้ำได้ ถ้าคลังมีน้อยกว่าเป้า)
+const prio = list => list.map(x => ({x, r: Math.random()}))
+  .sort((a,b) => (a.x.ok - b.x.ok) || ((a.x.last||0) - (b.x.last||0)) || (a.r - b.r)).map(o => o.x.id);
+function pushCycle(p, order, n){
+  if (!order.length) return;
+  let i = 0, guard = 0; const lim = n * 3 + 10;
+  while (n > 0 && guard < lim){
+    const id = order[i % order.length]; i++; guard++;
+    if (order.length > 1 && p.q[p.q.length-1] === id) continue;
+    p.q.push(id); n--;
+  }
+}
 function getPlan(){
   const today = dkey();
   let p = LS.get('plan', null);
   const ids = new Set(phrases.map(x => x.id));
-  if (!p || p.date !== today) p = {date: today, ids: [], done: {}};
-  p.ids = p.ids.filter(id => ids.has(id));
-  if (p.ids.length < goalN) fillPlan(p, goalN - p.ids.length);
+  if (!p || p.date !== today || !Array.isArray(p.q)) p = {date: today, q: [], pos: 0};
+  p.q = p.q.slice(0, p.pos).concat(p.q.slice(p.pos).filter(id => ids.has(id)));
+  if (p.q.length < goalN) fillPlan(p, goalN - p.q.length);
   if (enGoal){
     const byId = Object.fromEntries(phrases.map(x => [x.id, x]));
-    let w = p.ids.reduce((s, id) => s + (byId[id].l === 'English' ? wc(byId[id].t) : 0), 0);
+    const enW = () => p.q.reduce((s, id) => s + (byId[id]?.l === 'English' ? wc(byId[id].t) : 0), 0);
+    let w = enW();
     if (w < enGoal){
-      const used = new Set(p.ids);
-      const pool = phrases.filter(x => x.l === 'English' && !used.has(x.id)).map(x => ({x, r: Math.random()}));
-      pool.sort((a,b) => (a.x.ok - b.x.ok) || ((a.x.last||0) - (b.x.last||0)) || (a.r - b.r));
-      for (const o of pool){ if (w >= enGoal) break; p.ids.push(o.x.id); w += wc(o.x.t); }
+      const order = prio(phrases.filter(x => x.l === 'English'));
+      for (let k = 0; k < 300 && w < enGoal && order.length; k++){ const id = order[k % order.length]; p.q.push(id); w += wc(byId[id].t); }
     }
-    p.enPlan = w;
   }
   LS.set('plan', p);
   return p;
 }
-function fillPlan(p, n){
-  const used = new Set(p.ids);
-  const pool = phrases.filter(x => !used.has(x.id)).map(x => ({x, r: Math.random()}));
-  // ยังไม่คล่องก่อน แล้วอันที่ไม่ได้ฝึกนานที่สุด
-  pool.sort((a,b) => (a.x.ok - b.x.ok) || ((a.x.last||0) - (b.x.last||0)) || (a.r - b.r));
-  pool.slice(0, n).forEach(o => p.ids.push(o.x.id));
-}
+function fillPlan(p, n){ pushCycle(p, prio(phrases), n); }
 function streak(){
   let n = 0; const d = new Date();
   if (!days[dkey(d)]) d.setDate(d.getDate()-1);
@@ -157,7 +162,7 @@ async function playRec(id){
 }
 
 /* ---------- today screen ---------- */
-let justRecorded = null, curId = null;
+let justRecorded = null, curId = null, curPos = -1;
 function curPhrase(){ return phrases.find(x => x.id === curId); }
 function renderToday(){
   const st = streak();
@@ -170,20 +175,20 @@ function renderToday(){
     return;
   }
   const plan = getPlan();
-  const doneN = plan.ids.filter(id => plan.done[id]).length;
-  const tgt = plan.ids.length || 1;
+  const doneN = plan.pos;
+  const tgt = plan.q.length || 1;
   $('gt').textContent = `${Math.min(doneN, tgt)}/${tgt} ประโยค`;
   $('gb').style.width = Math.min(100, doneN/tgt*100) + '%';
   const enDone = days[dkey()]?.en || 0;
   $('eg').hidden = !enGoal;
   $('et').textContent = `อังกฤษ ${enDone}/${enGoal} คำ`;
   $('eb').style.width = Math.min(100, enDone/(enGoal||1)*100) + '%';
-  const nextId = plan.ids.find(id => !plan.done[id]);
-  if (curId !== nextId) justRecorded = null;
-  curId = nextId;
+  const nextId = plan.q[plan.pos];
+  if (curPos !== plan.pos) justRecorded = null;
+  curPos = plan.pos; curId = nextId;
   if (!nextId){
-    body.innerHTML = `<div class="empty"><div class="e">🎉</div><b>วันนี้ฝึกครบแล้ว เก่งมาก!</b><p>${enGoal && enDone < enGoal ? `อังกฤษได้ ${enDone} คำ ยังไม่ถึง ${enGoal} เพราะประโยคอังกฤษในคลังยังไม่พอ ลองนำเข้าเพิ่มนะคะ` : 'พรุ่งนี้แอปจะหยิบประโยคชุดใหม่มาให้'}</p><button class="btn wide" id="more">ฝึกเพิ่มอีก 3 ประโยค</button></div>`;
-    $('more').onclick = () => { const p = getPlan(); fillPlan(p, 3); LS.set('plan', p); renderToday(); };
+    body.innerHTML = `<div class="empty"><div class="e">🎉</div><b>วันนี้ฝึกครบแล้ว เก่งมาก!</b><p>${enGoal && enDone < enGoal ? `อังกฤษได้ ${enDone} คำ ยังไม่ถึง ${enGoal} เพราะประโยคอังกฤษในคลังยังไม่พอ ลองนำเข้าเพิ่มนะคะ` : 'พรุ่งนี้แอปจะหยิบประโยคชุดใหม่มาให้'}</p><button class="btn wide" id="more">ฝึกเพิ่มอีก 10 ประโยค</button></div>`;
+    $('more').onclick = () => { const p = getPlan(); fillPlan(p, 10); LS.set('plan', p); renderToday(); };
     return;
   }
   const p = curPhrase();
@@ -192,12 +197,13 @@ function renderToday(){
   body.innerHTML = `
     <div class="big"><div class="tags"><span class="tag">${esc(p.l)}</span><span class="tag">${esc(p.c)}</span>${p.ok?'<span class="tag">คล่องแล้ว</span>':''}</div>
       <div class="say">${esc(p.t)}</div><div class="hint">${p.n ? '💡 ' + esc(p.n) : ''}</div></div>
+    ${phrases.length < goalN ? `<p class="small" style="margin:14px 2px 0">คลังมี ${phrases.length} ประโยค แอปจะวนซ้ำให้ครบ ${goalN} ครั้ง ยิ่งนำเข้าเยอะ ยิ่งได้ประโยคหลากหลาย</p>` : ''}
     <div class="mic"><button class="rec" id="rec" aria-label="อัดเสียง"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
       <div class="time" id="tm">${mine ? 'อัดใหม่ได้ ถ้ายังไม่พอใจ' : 'อ่านออกเสียง แล้วกดเพื่ออัด'}</div></div>
     <div class="row">
       <button class="btn" id="me" ${mine?'':'disabled'}>▶ ฟังเสียงตัวเอง</button>
       <button class="btn" id="yd" ${prev?'':'disabled'}>▶ ${prev ? 'ฟังครั้งก่อน (' + esc(dayLabel(prev.date)) + ')' : 'ยังไม่มีครั้งก่อน'}</button>
-      <button class="btn" id="again">↻ ยังติด ฝึกพรุ่งนี้</button>
+      <button class="btn" id="again">↻ ยังไม่คล่อง ไปต่อ</button>
       <button class="btn ok" id="done">✓ พูดคล่องแล้ว</button>
     </div>`;
   $('rec').onclick = () => { if (mr) stopRec(); else if (!tick) startRec(); };
@@ -210,12 +216,12 @@ async function markDone(ok){
   if (mr) stopRec();
   stopAudio();
   const p = curPhrase(); if (!p) return;
-  const plan = getPlan(); plan.done[p.id] = ok ? 'ok' : 'again'; LS.set('plan', plan);
+  const plan = getPlan(); plan.pos++; LS.set('plan', plan);
   p.last = Date.now(); p.count = (p.count||0) + 1; if (ok) p.ok = true; else p.ok = false;
   await put('phrases', p);
   const k = dkey(); const d = days[k] || {date:k, n:0}; d.n++; if (p.l === 'English') d.en = (d.en||0) + wc(p.t); days[k] = d; await put('days', d);
   justRecorded = null;
-  const left = plan.ids.filter(id => !plan.done[id]).length;
+  const left = plan.q.length - plan.pos;
   toast(left ? (ok ? 'เยี่ยม! ไปประโยคต่อไป' : 'โอเค เก็บไว้ฝึกอีกรอบ') : '🎉 ครบแล้ว เก่งมาก!');
   renderToday();
 }
@@ -328,7 +334,7 @@ $('nm').onclick = () => { calMonth.setMonth(calMonth.getMonth()+1); renderHist()
 /* ---------- settings + backup ---------- */
 $('gear').onclick = () => {
   openSheet(`<h3>ตั้งค่า</h3>
-    <div class="lbl">ฝึกวันละอย่างน้อยกี่ประโยค</div><div class="chips" id="gl">${[3,5,7,10].map(n => `<button class="chip${n===goalN?' on':''}" data-n="${n}">${n} ประโยค</button>`).join('')}</div>
+    <div class="lbl">ฝึกวันละกี่ประโยค</div><div class="chips" id="gl">${[10,30,50,100].map(n => `<button class="chip${n===goalN?' on':''}" data-n="${n}">${n} ประโยค</button>`).join('')}</div>
     <div class="lbl">เป้าพูดอังกฤษต่อวัน (แอปจะเพิ่มประโยคอังกฤษจนครบ)</div><div class="chips" id="egl">${[0,50,100,150].map(n => `<button class="chip${n===enGoal?' on':''}" data-n="${n}">${n ? n + ' คำ' : 'ปิด'}</button>`).join('')}</div>
     <div class="sep"></div>
     <h3>สำรองข้อมูล</h3>
