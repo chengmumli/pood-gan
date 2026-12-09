@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.3.0';
-const WHATS_NEW = 'ตั้งเป้าพูดอังกฤษวันละ 100 คำ มีแถบนับคำในหน้าฝึกวันนี้ เปลี่ยนเป้าได้ที่ ⚙︎ หน้าประวัติ';
+const APP_VERSION = '1.4.0';
+const WHATS_NEW = 'มีแท็บ ✨ Claude แนะนำ ที่แถบล่าง ดูประโยคแนะนำวันนี้และชุดก่อนๆ ได้ตลอด กด + เพิ่มทีละประโยคได้';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -511,7 +511,7 @@ async function fetchDaily(){
     if (!r.ok) return;
     const j = await r.json();
     if (!j || !Array.isArray(j.phrases)) return;
-    daily = j; showSug();
+    daily = j; showSug(); renderAi();
   } catch {}
 }
 function newDaily(){
@@ -527,8 +527,9 @@ function showSug(){
   b.innerHTML = `✨<span>Claude แนะนำ ${n} ประโยคใหม่วันนี้</span>ดู ›`;
   b.hidden = false;
 }
-$('sug').onclick = () => openDaily();
-function openDaily(){
+$('sug').onclick = () => goTab('ai');
+function openDaily(){ closeSheet(); goTab('ai'); }
+function openDailySheet(){
   const list = newDaily();
   if (!daily){ toast('ยังไม่มีประโยคแนะนำ ลองใหม่ภายหลังนะคะ'); return; }
   if (!list.length){ toast('ประโยคแนะนำวันนี้อยู่ในคลังครบแล้ว'); return; }
@@ -553,6 +554,52 @@ function openDaily(){
   };
   $('dx').onclick = () => { LS.set('dailySeen', daily.date); closeSheet(); showSug(); };
 }
+
+
+/* ---------- Claude แนะนำ tab ---------- */
+let hist = null; // [{date, t}]
+async function fetchHistory(){
+  try {
+    const r = await fetch('daily-history.txt?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) return;
+    hist = (await r.text()).split(/\r?\n/).map(l => l.match(/^(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)$/)).filter(Boolean).map(m => ({date: m[1], t: m[2].trim()}));
+    renderAi();
+  } catch {}
+}
+let aiItems = [];
+function renderAi(){
+  const body = $('aiBody'); if (!body) return;
+  if (!daily && !hist){ body.innerHTML = '<div class="empty"><div class="e">✨</div><p>ยังโหลดประโยคแนะนำไม่ได้ ต้องต่อเน็ตก่อน แล้วกด ↻</p></div>'; return; }
+  const have = new Set(phrases.map(p => p.t.trim().toLowerCase()));
+  aiItems = [];
+  const row = x => { const i = aiItems.push(x) - 1; const inBank = have.has(x.t.trim().toLowerCase());
+    const l = x.l || (hasThai(x.t) ? 'ไทย' : 'English');
+    return `<div class="item"><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(l)}${x.c ? ' · ' + esc(x.c) : ''}${x.n ? ' · ' + esc(x.n) : ''}</span></div><button class="add${inBank ? ' in' : ''}" data-a="${i}" ${inBank ? 'disabled' : ''}>${inBank ? '✓ มีแล้ว' : '+ เพิ่ม'}</button></div>`; };
+  let h = '';
+  if (daily){
+    const today = daily.phrases.filter(x => x && x.t);
+    const miss = today.filter(x => !have.has(String(x.t).trim().toLowerCase()));
+    const en = today.filter(x => (x.l || (hasThai(x.t) ? 'ไทย' : 'English')) === 'English').reduce((s, x) => s + wc(x.t), 0);
+    h += `<div class="small" style="margin-bottom:8px">${esc(dayLabel(daily.date))} · ${today.length} ประโยค · อังกฤษ ${en} คำ</div>`;
+    if (miss.length) h += `<button class="btn ok wide" id="aiAll" style="margin:0 0 12px">+ เพิ่มทั้งหมดที่ยังไม่มี (${miss.length})</button>`;
+    h += today.map(row).join('');
+  }
+  if (hist){
+    const td = daily?.date;
+    const byDay = {};
+    for (const x of hist) if (x.date !== td) (byDay[x.date] ||= []).push(x);
+    const ds = Object.keys(byDay).sort().reverse().slice(0, 14);
+    if (ds.length){
+      h += '<h3>ชุดก่อนหน้า</h3>';
+      for (const d of ds) h += `<div class="day">${esc(dayLabel(d))}</div>` + byDay[d].map(row).join('');
+    }
+  }
+  body.innerHTML = h;
+  const all = $('aiAll');
+  if (all) all.onclick = () => importPhrases(JSON.stringify(daily.phrases.filter(x => x && x.t && !have.has(String(x.t).trim().toLowerCase()))));
+}
+$('aiBody').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const x = aiItems[+b.dataset.a]; importPhrases(JSON.stringify([{t: x.t, l: x.l, c: x.c, n: x.n}])); };
+$('aiRe').onclick = async () => { toast('กำลังโหลด…'); await Promise.all([fetchDaily(), fetchHistory()]); renderAi(); toast(daily ? 'อัปเดตแล้ว' : 'โหลดไม่ได้ ลองต่อเน็ตนะคะ'); };
 
 /* ---------- tiny zip (store) ---------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -594,6 +641,7 @@ async function readZip(u){
 }
 
 /* ---------- tabs ---------- */
+function goTab(s){ document.querySelector(`.tab[data-s="${s}"]`)?.click(); }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   if (mr) stopRec();
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
@@ -601,8 +649,9 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   $('fab').hidden = t.dataset.s !== 'bank';
   closeSheet();
   if (t.dataset.s === 'hist') renderHist();
+  if (t.dataset.s === 'ai'){ renderAi(); fetchDaily(); fetchHistory(); }
 });
-function renderAll(){ renderToday(); renderBank(); renderHist(); showSug(); }
+function renderAll(){ renderToday(); renderBank(); renderHist(); showSug(); renderAi(); }
 
 /* ---------- update banner ---------- */
 function showBar(text, btn, fn){ $('uptext').textContent = text; $('upbtn').textContent = btn; $('upbtn').onclick = fn; $('upbar').hidden = false; }
@@ -635,7 +684,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
     await loadAll();
   } catch (e){ toast('เปิดที่เก็บข้อมูลไม่ได้: ' + (e.message || e)); }
   renderAll();
-  fetchDaily();
+  fetchDaily(); fetchHistory();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchDaily(); });
   const lb = LS.get('lastBackup', 0);
   if (phrases.length >= 5 && Date.now() - lb > 7 * 864e5) setTimeout(() => toast('ไม่ได้สำรองข้อมูลมา 7 วันแล้ว กด ⚙︎ ในหน้าประวัติ'), 1500);
