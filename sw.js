@@ -1,6 +1,6 @@
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 const CACHE = 'fukpood-' + VERSION;
-const FILES = ['./', 'index.html', 'style.css?v=3', 'app.js?v=4', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const FILES = ['./', 'index.html', 'style.css?v=4', 'app.js?v=5', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f, {cache: 'reload'}).then(r => { if (r.ok) return c.put(f, r); })))));
 });

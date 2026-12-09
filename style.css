@@ -90,3 +90,5 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .pick.on{border-color:var(--te)}
 .pick .ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:15px;color:#fff}
 .pick.on .ck{background:var(--te);border-color:var(--te)}
+.goal[hidden]{display:none}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}

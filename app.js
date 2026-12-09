@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.2.1';
-const WHATS_NEW = 'ตัวอย่างและประโยคแนะนำภาษาไทยเปลี่ยนเป็นแบบผู้ชายพูด (ครับ) แล้ว';
+const APP_VERSION = '1.3.0';
+const WHATS_NEW = 'ตั้งเป้าพูดอังกฤษวันละ 100 คำ มีแถบนับคำในหน้าฝึกวันนี้ เปลี่ยนเป้าได้ที่ ⚙︎ หน้าประวัติ';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -52,6 +52,8 @@ const DEFAULT_CATS = ['ขายบ๊วย','เช่าชุด','ทัก
 let phrases = [], recMeta = [], days = {};
 let cats = LS.get('cats', DEFAULT_CATS);
 let goalN = LS.get('goal', 5);
+let enGoal = LS.get('enGoal', 100);
+const wc = t => String(t).trim().split(/\s+/).filter(w => /[A-Za-z]/.test(w)).length;
 let filter = 'ทั้งหมด';
 let calMonth = new Date(); calMonth.setDate(1);
 
@@ -72,6 +74,17 @@ function getPlan(){
   if (!p || p.date !== today) p = {date: today, ids: [], done: {}};
   p.ids = p.ids.filter(id => ids.has(id));
   if (p.ids.length < goalN) fillPlan(p, goalN - p.ids.length);
+  if (enGoal){
+    const byId = Object.fromEntries(phrases.map(x => [x.id, x]));
+    let w = p.ids.reduce((s, id) => s + (byId[id].l === 'English' ? wc(byId[id].t) : 0), 0);
+    if (w < enGoal){
+      const used = new Set(p.ids);
+      const pool = phrases.filter(x => x.l === 'English' && !used.has(x.id)).map(x => ({x, r: Math.random()}));
+      pool.sort((a,b) => (a.x.ok - b.x.ok) || ((a.x.last||0) - (b.x.last||0)) || (a.r - b.r));
+      for (const o of pool){ if (w >= enGoal) break; p.ids.push(o.x.id); w += wc(o.x.t); }
+    }
+    p.enPlan = w;
+  }
   LS.set('plan', p);
   return p;
 }
@@ -158,14 +171,18 @@ function renderToday(){
   }
   const plan = getPlan();
   const doneN = plan.ids.filter(id => plan.done[id]).length;
-  const tgt = Math.min(goalN, plan.ids.length) || 1;
+  const tgt = plan.ids.length || 1;
   $('gt').textContent = `${Math.min(doneN, tgt)}/${tgt} ประโยค`;
   $('gb').style.width = Math.min(100, doneN/tgt*100) + '%';
+  const enDone = days[dkey()]?.en || 0;
+  $('eg').hidden = !enGoal;
+  $('et').textContent = `อังกฤษ ${enDone}/${enGoal} คำ`;
+  $('eb').style.width = Math.min(100, enDone/(enGoal||1)*100) + '%';
   const nextId = plan.ids.find(id => !plan.done[id]);
   if (curId !== nextId) justRecorded = null;
   curId = nextId;
   if (!nextId){
-    body.innerHTML = `<div class="empty"><div class="e">🎉</div><b>วันนี้ฝึกครบแล้ว เก่งมาก!</b><p>พรุ่งนี้แอปจะหยิบประโยคชุดใหม่มาให้</p><button class="btn wide" id="more">ฝึกเพิ่มอีก 3 ประโยค</button></div>`;
+    body.innerHTML = `<div class="empty"><div class="e">🎉</div><b>วันนี้ฝึกครบแล้ว เก่งมาก!</b><p>${enGoal && enDone < enGoal ? `อังกฤษได้ ${enDone} คำ ยังไม่ถึง ${enGoal} เพราะประโยคอังกฤษในคลังยังไม่พอ ลองนำเข้าเพิ่มนะคะ` : 'พรุ่งนี้แอปจะหยิบประโยคชุดใหม่มาให้'}</p><button class="btn wide" id="more">ฝึกเพิ่มอีก 3 ประโยค</button></div>`;
     $('more').onclick = () => { const p = getPlan(); fillPlan(p, 3); LS.set('plan', p); renderToday(); };
     return;
   }
@@ -196,7 +213,7 @@ async function markDone(ok){
   const plan = getPlan(); plan.done[p.id] = ok ? 'ok' : 'again'; LS.set('plan', plan);
   p.last = Date.now(); p.count = (p.count||0) + 1; if (ok) p.ok = true; else p.ok = false;
   await put('phrases', p);
-  const k = dkey(); const d = days[k] || {date:k, n:0}; d.n++; days[k] = d; await put('days', d);
+  const k = dkey(); const d = days[k] || {date:k, n:0}; d.n++; if (p.l === 'English') d.en = (d.en||0) + wc(p.t); days[k] = d; await put('days', d);
   justRecorded = null;
   const left = plan.ids.filter(id => !plan.done[id]).length;
   toast(left ? (ok ? 'เยี่ยม! ไปประโยคต่อไป' : 'โอเค เก็บไว้ฝึกอีกรอบ') : '🎉 ครบแล้ว เก่งมาก!');
@@ -294,7 +311,7 @@ function renderHist(){
   for (let d = 1; d <= n; d++){ const k = `${y}-${pad(m+1)}-${pad(d)}`; s += `<span class="${days[k]?'d':''}${k===t?' td':''}">${d}</span>`; }
   $('cal').innerHTML = s;
   const total = Object.values(days).reduce((a,b) => a + b.n, 0);
-  $('stats').innerHTML = `<div class="st"><b>${streak()}</b><span>วันติดกัน</span></div><div class="st"><b>${total}</b><span>ครั้งที่ฝึก</span></div><div class="st"><b>${phrases.filter(p => p.ok).length}</b><span>คล่องแล้ว</span></div>`;
+  $('stats').innerHTML = `<div class="st"><b>${streak()}</b><span>วันติดกัน</span></div><div class="st"><b>${total}</b><span>ครั้งที่ฝึก</span></div><div class="st"><b>${phrases.filter(p => p.ok).length}</b><span>คล่องแล้ว</span></div><div class="st"><b>${days[dkey()]?.en || 0}</b><span>คำอังกฤษวันนี้</span></div>`;
   const list = recMeta.slice(0, 60);
   $('recTitle').textContent = `เสียงที่อัดไว้ (${recMeta.length})`;
   $('recs').innerHTML = list.length ? list.map(r => `<div class="item"><button class="play" data-p="${esc(r.id)}" aria-label="เล่น">▶</button><div class="t"><b>${esc(r.text)}</b><span class="m">${esc(dayLabel(r.date))} · ${fmtDur(r.dur||0)}</span></div><button class="x" data-x="${esc(r.id)}" aria-label="ลบเสียง">✕</button></div>`).join('')
@@ -311,7 +328,8 @@ $('nm').onclick = () => { calMonth.setMonth(calMonth.getMonth()+1); renderHist()
 /* ---------- settings + backup ---------- */
 $('gear').onclick = () => {
   openSheet(`<h3>ตั้งค่า</h3>
-    <div class="lbl">ฝึกวันละกี่ประโยค</div><div class="chips" id="gl">${[3,5,7,10].map(n => `<button class="chip${n===goalN?' on':''}" data-n="${n}">${n} ประโยค</button>`).join('')}</div>
+    <div class="lbl">ฝึกวันละอย่างน้อยกี่ประโยค</div><div class="chips" id="gl">${[3,5,7,10].map(n => `<button class="chip${n===goalN?' on':''}" data-n="${n}">${n} ประโยค</button>`).join('')}</div>
+    <div class="lbl">เป้าพูดอังกฤษต่อวัน (แอปจะเพิ่มประโยคอังกฤษจนครบ)</div><div class="chips" id="egl">${[0,50,100,150].map(n => `<button class="chip${n===enGoal?' on':''}" data-n="${n}">${n ? n + ' คำ' : 'ปิด'}</button>`).join('')}</div>
     <div class="sep"></div>
     <h3>สำรองข้อมูล</h3>
     <p class="small">ข้อมูลและเสียงอยู่ในมือถือเครื่องนี้เท่านั้น ถ้าลบไอคอนแอป ข้อมูลจะหาย สำรองไว้ใน Files หรือส่งเข้า LINE ตัวเองบ่อยๆ นะคะ</p>
@@ -322,6 +340,7 @@ $('gear').onclick = () => {
     <p class="small">ฝึกพูด เวอร์ชัน ${APP_VERSION}</p>
     <button class="btn wide" id="cl">ปิด</button>`);
   $('gl').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; goalN = +b.dataset.n; LS.set('goal', goalN); [...$('gl').children].forEach(x => x.classList.toggle('on', x === b)); renderToday(); };
+  $('egl').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; enGoal = +b.dataset.n; LS.set('enGoal', enGoal); [...$('egl').children].forEach(x => x.classList.toggle('on', x === b)); renderToday(); };
   $('bz').onclick = () => backup(true);
   $('bj').onclick = () => backup(false);
   $('rs').onclick = () => $('fileIn').click();

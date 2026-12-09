@@ -1,10 +1,101 @@
 {
  "date": "2026-12-09",
  "phrases": [
-  {"t": "บ๊วยล็อตนี้เพิ่งเก็บเมื่อเช้าเลยครับ สดมาก", "l": "ไทย", "c": "ขายบ๊วย", "n": "เน้นคำว่า สด"},
-  {"t": "ถ่ายรูปมุมนี้ แสงสวยที่สุดตอนบ่ายครับ", "l": "ไทย", "c": "เช่าชุด", "n": "ชี้มุมถ่ายรูป"},
-  {"t": "Would you like to try a free sample?", "l": "English", "c": "ขายบ๊วย", "n": "free sample = ของชิมฟรี"},
-  {"t": "This color looks great on you!", "l": "English", "c": "เช่าชุด", "n": "ชมลูกค้าตอนลองชุด"},
-  {"t": "Today I'll show you how we pick our plums.", "l": "English", "c": "TikTok", "n": "เปิดคลิปพาชมสวน"}
+  {
+   "t": "บ๊วยล็อตนี้เพิ่งเก็บเมื่อเช้าเลยครับ สดมาก",
+   "l": "ไทย",
+   "c": "ขายบ๊วย",
+   "n": "เน้นคำว่า สด"
+  },
+  {
+   "t": "ถ่ายรูปมุมนี้ แสงสวยที่สุดตอนบ่ายครับ",
+   "l": "ไทย",
+   "c": "เช่าชุด",
+   "n": "ชี้มุมถ่ายรูป"
+  },
+  {
+   "t": "Would you like to try a free sample?",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "free sample = ของชิมฟรี"
+  },
+  {
+   "t": "These plums were picked fresh this morning.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "picked = เก็บ"
+  },
+  {
+   "t": "This one is sweet, and that one is sour.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "ชี้ทีละอัน"
+  },
+  {
+   "t": "You can keep it in the fridge for a month.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "fridge = ตู้เย็น"
+  },
+  {
+   "t": "Do you want me to wrap it as a gift?",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "wrap = ห่อ"
+  },
+  {
+   "t": "This color looks great on you!",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "ชมตอนลองชุด"
+  },
+  {
+   "t": "The rental price includes shoes and a hat.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "includes = รวม"
+  },
+  {
+   "t": "Please change your clothes in the fitting room.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "fitting room = ห้องลองชุด"
+  },
+  {
+   "t": "The best photo spot is next to the pond.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "pond = บ่อน้ำ"
+  },
+  {
+   "t": "Good morning! Where are you visiting from?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ถามลูกค้าต่างชาติ"
+  },
+  {
+   "t": "The restroom is on your left, next to the shop.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "on your left = ทางซ้าย"
+  },
+  {
+   "t": "Can I take a photo of you for our page?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ขออนุญาตก่อนถ่าย"
+  },
+  {
+   "t": "Today I will show you how we pick our plums.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "เปิดคลิปพาชมสวน"
+  },
+  {
+   "t": "Leave a comment if you want to visit us!",
+   "l": "English",
+   "c": "TikTok",
+   "n": "ปิดท้ายคลิป"
+  }
  ]
 }

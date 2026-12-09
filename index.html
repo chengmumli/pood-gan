@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -21,6 +21,7 @@
   <section class="scr on" id="s-today">
     <div class="top"><h2>ฝึกวันนี้</h2><span class="streak" id="streak"></span></div>
     <div class="goal"><span id="gt"></span><div class="bar"><i id="gb"></i></div></div>
+    <div class="goal" id="eg"><span id="et"></span><div class="bar"><i id="eb" style="background:var(--co)"></i></div></div>
     <button class="sug" id="sug" hidden></button>
     <div id="todayBody"></div>
   </section>
@@ -57,6 +58,6 @@
 </div>
 <input type="file" id="fileIn" accept=".zip,.json,application/zip,application/json" hidden>
 <input type="file" id="phraseIn" accept=".txt,.csv,.json,.md,text/plain,text/csv,application/json" hidden>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
