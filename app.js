@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.0.0';
-const WHATS_NEW = 'เวอร์ชันแรก: คลังประโยคของหม่ำ ฝึกวันละหลายประโยค อัดเสียงฟังย้อน ดูประวัติ และสำรองข้อมูล';
+const APP_VERSION = '1.1.0';
+const WHATS_NEW = 'นำเข้าคลังประโยคได้แล้ว กด ⤓ นำเข้า ในหน้าคลังประโยค เลือกไฟล์ หรือวางข้อความจาก Claude';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -389,6 +389,97 @@ $('fileIn').onchange = async e => {
     toast(`กู้คืนแล้ว: ประโยคใหม่ ${np} · เสียง ${nr}`);
   } catch (err){ toast('กู้คืนไม่ได้: ' + (err.message || err)); }
 };
+
+
+/* ---------- import phrase list ---------- */
+const hasThai = s => /[฀-๿]/.test(s);
+function parsePhrases(text){
+  text = text.replace(/^﻿/, '').trim();
+  const out = [];
+  const norm = o => {
+    const t = String(o.t ?? o.text ?? o['ประโยค'] ?? '').trim(); if (!t) return;
+    let l = String(o.l ?? o.lang ?? o['ภาษา'] ?? '').trim();
+    l = /^(en|eng|english|อังกฤษ)/i.test(l) ? 'English' : /^(th|thai|ไทย)/i.test(l) ? 'ไทย' : (hasThai(t) ? 'ไทย' : 'English');
+    out.push({t, l, c: String(o.c ?? o.cat ?? o.category ?? o['หมวด'] ?? '').trim() || 'ทั่วไป', n: String(o.n ?? o.note ?? o['โน้ต'] ?? '').trim()});
+  };
+  if (/^[\[{]/.test(text)){
+    let j = JSON.parse(text);
+    if (j && !Array.isArray(j)) j = j.phrases || [];
+    for (const o of j) norm(typeof o === 'string' ? {t: o} : o);
+    return out;
+  }
+  let cat = 'ทั่วไป';
+  for (let line of text.split(/\r?\n/)){
+    line = line.trim();
+    if (!line || /^```/.test(line)) continue;
+    const h = line.match(/^#+\s*(?:หมวด\s*[:：]?\s*)?(.+)$/);
+    if (h){ cat = h[1].trim(); continue; }
+    line = line.replace(/^([-*•]|\d+[.)])\s+/, '');
+    const [t, ...rest] = line.split('|');
+    norm({t, c: cat, n: rest.join('|')});
+  }
+  return out;
+}
+async function importPhrases(text){
+  let list;
+  try { list = parsePhrases(text); } catch { toast('อ่านไฟล์ไม่ได้ ลองเช็กรูปแบบอีกทีนะคะ'); return; }
+  if (!list.length){ toast('ไม่พบประโยคในไฟล์'); return; }
+  const have = new Set(phrases.map(p => p.t.trim().toLowerCase()));
+  let n = 0, dup = 0, base = Date.now();
+  for (const x of list){
+    const k = x.t.toLowerCase();
+    if (have.has(k)){ dup++; continue; }
+    have.add(k);
+    if (!cats.includes(x.c)) cats.push(x.c);
+    const o = {id: uid(), created: base - n, count: 0, last: 0, ok: false, ...x};
+    await put('phrases', o); n++;
+  }
+  LS.set('cats', cats);
+  await loadAll(); closeSheet(); renderAll();
+  toast(`นำเข้าแล้ว ${n} ประโยค` + (dup ? ` (ข้าม ${dup} ประโยคที่มีอยู่แล้ว)` : ''));
+}
+$('imp').onclick = () => {
+  openSheet(`<h3>นำเข้าคลังประโยค</h3>
+    <p class="small">เลือกไฟล์ .txt / .csv / .json หรือคัดลอกข้อความจาก Claude มาวาง ประโยคที่มีอยู่แล้วจะไม่ซ้ำ</p>
+    <button class="btn ok wide" id="pf">เลือกไฟล์</button>
+    <textarea id="pt" placeholder="หรือวางข้อความที่นี่"></textarea>
+    <button class="btn co wide" id="pg">นำเข้าข้อความที่วาง</button>
+    <div class="lbl">รูปแบบไฟล์</div>
+    <pre># ขายบ๊วย
+บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินค่ะ | ลองชิมก่อนได้นะคะ
+# ทักลูกค้า
+Welcome! Would you like to try our plum juice?</pre>
+    <p class="small">บรรทัดที่ขึ้นต้นด้วย # คือหมวด หนึ่งบรรทัดคือหนึ่งประโยค หลัง | คือโน้ตช่วยจำ (ไม่ใส่ก็ได้) แอปดูภาษาให้เอง</p>
+    <button class="btn wide" id="pc">ปิด</button>`);
+  $('pf').onclick = () => $('phraseIn').click();
+  $('pg').onclick = () => { const t = $('pt').value.trim(); if (!t){ toast('วางข้อความก่อนนะคะ'); return; } importPhrases(t); };
+  $('pc').onclick = closeSheet;
+};
+$('phraseIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let text = await f.text();
+  if (/\.csv$/i.test(f.name) || (f.type === 'text/csv')) text = csvToLines(text);
+  importPhrases(text);
+};
+function csvToLines(text){
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ','){ row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  const head = (rows[0] || []).map(h => h.trim().replace(/^﻿/, '').toLowerCase());
+  const idx = names => head.findIndex(h => names.includes(h));
+  const ti = idx(['ประโยค','text','t','phrase']);
+  const objs = (ti >= 0 ? rows.slice(1) : rows).map(r => ti >= 0
+    ? {t: r[ti], l: r[idx(['ภาษา','lang','l','language'])], c: r[idx(['หมวด','category','cat','c'])], n: r[idx(['โน้ต','note','n'])]}
+    : {t: r[0], c: r[1], n: r[2]});
+  return JSON.stringify(objs.filter(o => o.t && o.t.trim()));
+}
 
 /* ---------- tiny zip (store) ---------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();

@@ -81,3 +81,5 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding
 .bar-up span{flex:1}
 .bar-up button{border:0;background:#fff;color:var(--te);border-radius:12px;padding:8px 14px;font-weight:700;min-height:40px}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pill{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px;white-space:nowrap}
+.sheet pre{background:var(--bg);border-radius:12px;padding:10px;font-size:13px;white-space:pre-wrap;margin:8px 0;user-select:text;-webkit-user-select:text}

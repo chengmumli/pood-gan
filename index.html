@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -25,7 +25,8 @@
   </section>
 
   <section class="scr" id="s-bank">
-    <div class="top"><h2>คลังประโยคของฉัน</h2><span class="small" id="bankCount"></span></div>
+    <div class="top"><h2>คลังประโยคของฉัน</h2><button class="pill" id="imp">⤓ นำเข้า</button></div>
+    <div class="small" id="bankCount" style="margin:-8px 0 8px"></div>
     <input class="search" id="q" placeholder="ค้นหาประโยค…" autocomplete="off">
     <div class="chips" id="ch"></div>
     <div id="list"></div>
@@ -54,6 +55,7 @@
   </nav>
 </div>
 <input type="file" id="fileIn" accept=".zip,.json,application/zip,application/json" hidden>
-<script src="app.js?v=1"></script>
+<input type="file" id="phraseIn" accept=".txt,.csv,.json,.md,text/plain,text/csv,application/json" hidden>
+<script src="app.js?v=2"></script>
 </body>
 </html>
