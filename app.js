@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.5.0';
-const WHATS_NEW = 'เป้าใหม่: พูดวันละ 100 ประโยค ถ้าคลังมีน้อยกว่า 100 แอปจะวนซ้ำให้ครบ เปลี่ยนเป้าได้ที่ ⚙︎ หน้าประวัติ';
+const APP_VERSION = '1.5.1';
+const WHATS_NEW = 'Claude ส่งประโยคใหม่วันละ 100 ประโยค (อังกฤษ 80 ไทย 20) ชุดก่อนหน้าพับเก็บไว้ กดชื่อวันเพื่อเปิด';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -597,7 +597,7 @@ function renderAi(){
     const ds = Object.keys(byDay).sort().reverse().slice(0, 14);
     if (ds.length){
       h += '<h3>ชุดก่อนหน้า</h3>';
-      for (const d of ds) h += `<div class="day">${esc(dayLabel(d))}</div>` + byDay[d].map(row).join('');
+      for (const d of ds) h += `<details><summary class="day">${esc(dayLabel(d))} · ${byDay[d].length} ประโยค</summary>${byDay[d].map(row).join('')}</details>`;
     }
   }
   body.innerHTML = h;

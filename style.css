@@ -95,3 +95,4 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .add{flex:none;border:0;border-radius:12px;padding:8px 12px;min-height:40px;font-weight:700;font-size:14px;background:var(--te);color:#fff;white-space:nowrap}
 .add.in{background:var(--tebg);color:var(--te)}
 .day{font-weight:700;margin:18px 0 8px;color:var(--mute);font-size:14px}
+summary.day{cursor:pointer;padding:8px 0;list-style:none}summary.day::-webkit-details-marker{display:none}summary.day::before{content:"▸ "}details[open]>summary.day::before{content:"▾ "}
