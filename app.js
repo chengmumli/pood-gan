@@ -1,0 +1,477 @@
+'use strict';
+{
+const APP_VERSION = '1.0.0';
+const WHATS_NEW = 'เวอร์ชันแรก: คลังประโยคของหม่ำ ฝึกวันละหลายประโยค อัดเสียงฟังย้อน ดูประวัติ และสำรองข้อมูล';
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDur = s => `${Math.floor(s/60)}:${pad(Math.round(s%60))}`;
+const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function dayLabel(k){
+  const t = dkey(); if (k === t) return 'วันนี้';
+  const y = new Date(); y.setDate(y.getDate()-1); if (k === dkey(y)) return 'เมื่อวาน';
+  const d = parseKey(k); return `${d.getDate()} ${TH_MS[d.getMonth()]}`;
+}
+const toast = m => { const t = $('to'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000); };
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem('fp_'+k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('fp_'+k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- database (IndexedDB) ---------- */
+let db;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('fukpood', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('phrases', {keyPath:'id'});
+      const rs = d.createObjectStore('recs', {keyPath:'id'});
+      rs.createIndex('phraseId', 'phraseId');
+      d.createObjectStore('days', {keyPath:'date'});
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const tx = (store, mode='readonly') => db.transaction(store, mode).objectStore(store);
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const all = store => req(tx(store).getAll());
+const put = (store, v) => req(tx(store, 'readwrite').put(v));
+const del = (store, k) => req(tx(store, 'readwrite').delete(k));
+const get = (store, k) => req(tx(store).get(k));
+
+/* ---------- state ---------- */
+const DEFAULT_CATS = ['ขายบ๊วย','เช่าชุด','ทักลูกค้า','TikTok','ทั่วไป'];
+let phrases = [], recMeta = [], days = {};
+let cats = LS.get('cats', DEFAULT_CATS);
+let goalN = LS.get('goal', 5);
+let filter = 'ทั้งหมด';
+let calMonth = new Date(); calMonth.setDate(1);
+
+async function loadAll(){
+  phrases = await all('phrases');
+  phrases.sort((a,b) => b.created - a.created);
+  const recs = await all('recs');
+  recMeta = recs.map(r => ({id:r.id, phraseId:r.phraseId, date:r.date, at:r.at, dur:r.dur, text:r.text}));
+  recMeta.sort((a,b) => b.at - a.at);
+  days = {}; (await all('days')).forEach(d => days[d.date] = d);
+}
+
+/* ---------- today plan ---------- */
+function getPlan(){
+  const today = dkey();
+  let p = LS.get('plan', null);
+  const ids = new Set(phrases.map(x => x.id));
+  if (!p || p.date !== today) p = {date: today, ids: [], done: {}};
+  p.ids = p.ids.filter(id => ids.has(id));
+  if (p.ids.length < goalN) fillPlan(p, goalN - p.ids.length);
+  LS.set('plan', p);
+  return p;
+}
+function fillPlan(p, n){
+  const used = new Set(p.ids);
+  const pool = phrases.filter(x => !used.has(x.id)).map(x => ({x, r: Math.random()}));
+  // ยังไม่คล่องก่อน แล้วอันที่ไม่ได้ฝึกนานที่สุด
+  pool.sort((a,b) => (a.x.ok - b.x.ok) || ((a.x.last||0) - (b.x.last||0)) || (a.r - b.r));
+  pool.slice(0, n).forEach(o => p.ids.push(o.x.id));
+}
+function streak(){
+  let n = 0; const d = new Date();
+  if (!days[dkey(d)]) d.setDate(d.getDate()-1);
+  while (days[dkey(d)]) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+/* ---------- recording ---------- */
+let recPid = null, mr = null, chunks = [], recStart = 0, tick = null, lastBlob = null, lastDur = 0, audio = null;
+function pickMime(){
+  if (!window.MediaRecorder) return '';
+  for (const m of ['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/aac'])
+    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+async function startRec(){
+  if (!navigator.mediaDevices || !window.MediaRecorder){ toast('เครื่องนี้อัดเสียงไม่ได้ ลองเปิดใน Safari นะคะ'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch { toast('ต้องอนุญาตให้ใช้ไมค์ก่อนนะคะ'); return; }
+  stopAudio();
+  recPid = curId;
+  const mime = pickMime();
+  mr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+  chunks = [];
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    lastDur = (Date.now() - recStart) / 1000;
+    lastBlob = new Blob(chunks, {type: mr.mimeType || mime || 'audio/mp4'});
+    mr = null;
+    await saveRec();
+  };
+  mr.start();
+  recStart = Date.now();
+  $('rec').classList.add('live');
+  $('tm').textContent = 'กำลังอัด… 0:00 (กดอีกครั้งเพื่อหยุด)';
+  tick = setInterval(() => { $('tm').textContent = `กำลังอัด… ${fmtDur((Date.now()-recStart)/1000)} (กดอีกครั้งเพื่อหยุด)`; }, 500);
+}
+function stopRec(){
+  clearInterval(tick); tick = null;
+  $('rec')?.classList.remove('live');
+  if (mr && mr.state !== 'inactive') mr.stop();
+}
+async function saveRec(){
+  const p = phrases.find(x => x.id === recPid); if (!p || !lastBlob || lastBlob.size < 500){ toast('เสียงสั้นไป ลองใหม่นะคะ'); renderToday(); return; }
+  const r = {id: uid(), phraseId: p.id, text: p.t, date: dkey(), at: Date.now(), dur: lastDur, mime: lastBlob.type, blob: lastBlob};
+  await put('recs', r);
+  recMeta.unshift({id:r.id, phraseId:r.phraseId, date:r.date, at:r.at, dur:r.dur, text:r.text});
+  justRecorded = r.id;
+  renderToday();
+  toast('อัดแล้ว กดฟังเสียงตัวเองได้เลย');
+}
+function stopAudio(){ if (audio){ audio.pause(); URL.revokeObjectURL(audio.src); audio = null; } }
+async function playRec(id){
+  stopAudio();
+  const r = await get('recs', id); if (!r){ toast('ไม่พบไฟล์เสียง'); return; }
+  audio = new Audio(URL.createObjectURL(r.blob));
+  audio.play().catch(() => toast('เล่นเสียงไม่ได้'));
+}
+
+/* ---------- today screen ---------- */
+let justRecorded = null, curId = null;
+function curPhrase(){ return phrases.find(x => x.id === curId); }
+function renderToday(){
+  const st = streak();
+  $('streak').textContent = st ? `🔥 ${st} วันติด` : 'เริ่มวันแรกกัน';
+  const body = $('todayBody');
+  if (!phrases.length){
+    $('gt').textContent = `0/${goalN} ประโยค`; $('gb').style.width = '0';
+    body.innerHTML = `<div class="empty"><div class="e">🎙️</div><b>ยังไม่มีประโยคในคลัง</b><p>จดประโยคที่หม่ำพูดบ่อยจริงๆ ก่อน เช่น ตอนขายของ ตอนทักลูกค้า หรือตอนอัดคลิป</p><button class="btn co wide" id="goAdd">+ เพิ่มประโยคแรก</button></div>`;
+    $('goAdd').onclick = () => openEdit(null);
+    return;
+  }
+  const plan = getPlan();
+  const doneN = plan.ids.filter(id => plan.done[id]).length;
+  const tgt = Math.min(goalN, plan.ids.length) || 1;
+  $('gt').textContent = `${Math.min(doneN, tgt)}/${tgt} ประโยค`;
+  $('gb').style.width = Math.min(100, doneN/tgt*100) + '%';
+  const nextId = plan.ids.find(id => !plan.done[id]);
+  if (curId !== nextId) justRecorded = null;
+  curId = nextId;
+  if (!nextId){
+    body.innerHTML = `<div class="empty"><div class="e">🎉</div><b>วันนี้ฝึกครบแล้ว เก่งมาก!</b><p>พรุ่งนี้แอปจะหยิบประโยคชุดใหม่มาให้</p><button class="btn wide" id="more">ฝึกเพิ่มอีก 3 ประโยค</button></div>`;
+    $('more').onclick = () => { const p = getPlan(); fillPlan(p, 3); LS.set('plan', p); renderToday(); };
+    return;
+  }
+  const p = curPhrase();
+  const prev = recMeta.find(r => r.phraseId === p.id && r.date !== dkey());
+  const mine = justRecorded || recMeta.find(r => r.phraseId === p.id && r.date === dkey())?.id;
+  body.innerHTML = `
+    <div class="big"><div class="tags"><span class="tag">${esc(p.l)}</span><span class="tag">${esc(p.c)}</span>${p.ok?'<span class="tag">คล่องแล้ว</span>':''}</div>
+      <div class="say">${esc(p.t)}</div><div class="hint">${p.n ? '💡 ' + esc(p.n) : ''}</div></div>
+    <div class="mic"><button class="rec" id="rec" aria-label="อัดเสียง"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+      <div class="time" id="tm">${mine ? 'อัดใหม่ได้ ถ้ายังไม่พอใจ' : 'อ่านออกเสียง แล้วกดเพื่ออัด'}</div></div>
+    <div class="row">
+      <button class="btn" id="me" ${mine?'':'disabled'}>▶ ฟังเสียงตัวเอง</button>
+      <button class="btn" id="yd" ${prev?'':'disabled'}>▶ ${prev ? 'ฟังครั้งก่อน (' + esc(dayLabel(prev.date)) + ')' : 'ยังไม่มีครั้งก่อน'}</button>
+      <button class="btn" id="again">↻ ยังติด ฝึกพรุ่งนี้</button>
+      <button class="btn ok" id="done">✓ พูดคล่องแล้ว</button>
+    </div>`;
+  $('rec').onclick = () => { if (mr) stopRec(); else if (!tick) startRec(); };
+  $('me').onclick = () => mine && playRec(mine);
+  $('yd').onclick = () => prev && playRec(prev.id);
+  $('again').onclick = () => markDone(false);
+  $('done').onclick = () => markDone(true);
+}
+async function markDone(ok){
+  if (mr) stopRec();
+  stopAudio();
+  const p = curPhrase(); if (!p) return;
+  const plan = getPlan(); plan.done[p.id] = ok ? 'ok' : 'again'; LS.set('plan', plan);
+  p.last = Date.now(); p.count = (p.count||0) + 1; if (ok) p.ok = true; else p.ok = false;
+  await put('phrases', p);
+  const k = dkey(); const d = days[k] || {date:k, n:0}; d.n++; days[k] = d; await put('days', d);
+  justRecorded = null;
+  const left = plan.ids.filter(id => !plan.done[id]).length;
+  toast(left ? (ok ? 'เยี่ยม! ไปประโยคต่อไป' : 'โอเค เก็บไว้ฝึกอีกรอบ') : '🎉 ครบแล้ว เก่งมาก!');
+  renderToday();
+}
+
+/* ---------- bank ---------- */
+function renderBank(){
+  const q = $('q').value.trim().toLowerCase();
+  const opts = ['ทั้งหมด','ไทย','English','กำลังฝึก','คล่องแล้ว', ...cats];
+  if (!opts.includes(filter)) filter = 'ทั้งหมด';
+  $('ch').innerHTML = opts.map(o => `<button class="chip${o===filter?' on':''}" data-f="${esc(o)}">${esc(o)}</button>`).join('');
+  const rows = phrases.filter(p => {
+    if (q && !(p.t.toLowerCase().includes(q) || (p.n||'').toLowerCase().includes(q))) return false;
+    if (filter === 'ทั้งหมด') return true;
+    if (filter === 'ไทย' || filter === 'English') return p.l === filter;
+    if (filter === 'กำลังฝึก') return !p.ok;
+    if (filter === 'คล่องแล้ว') return p.ok;
+    return p.c === filter;
+  });
+  $('bankCount').textContent = `${phrases.length} ประโยค`;
+  $('list').innerHTML = rows.length ? rows.map(p => `<button class="item" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.t)}</b><span class="m">${esc(p.l)} · ${esc(p.c)}${p.count ? ' · ฝึกแล้ว ' + p.count + ' ครั้ง' : ''}</span></div><span class="lv ${p.ok?'a':'b'}">${p.ok?'คล่องแล้ว':'กำลังฝึก'}</span></button>`).join('')
+    : `<div class="empty"><p>${phrases.length ? 'ไม่พบประโยคที่ค้นหา' : 'ยังไม่มีประโยค กด + เพื่อเพิ่ม'}</p></div>`;
+}
+$('ch').onclick = e => { const b = e.target.closest('[data-f]'); if (b){ filter = b.dataset.f; renderBank(); } };
+$('q').oninput = renderBank;
+$('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) openEdit(phrases.find(p => p.id === b.dataset.id)); };
+$('fab').onclick = () => openEdit(null);
+
+/* ---------- sheet ---------- */
+function openSheet(html){ $('sh').innerHTML = html; $('sh').classList.add('on'); $('dim').classList.add('on'); }
+function closeSheet(){ $('sh').classList.remove('on'); $('dim').classList.remove('on'); document.activeElement?.blur?.(); }
+$('dim').onclick = closeSheet;
+
+function openEdit(p){
+  let l = p ? p.l : LS.get('lastLang', 'ไทย'), c = p ? p.c : LS.get('lastCat', cats[0]);
+  if (!cats.includes(c)) c = cats[0];
+  openSheet(`<h3>${p ? 'แก้ประโยค' : 'เพิ่มประโยคที่พูดบ่อย'}</h3>
+    <textarea id="nt" placeholder="เช่น บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินค่ะ">${esc(p?.t)}</textarea>
+    <input type="text" id="nn" placeholder="โน้ตช่วยจำ (ไม่ใส่ก็ได้) เช่น ยิ้มก่อนพูด" value="${esc(p?.n)}">
+    <div class="lbl">ภาษา</div><div class="chips" id="nl"></div>
+    <div class="lbl">ใช้ตอนไหน</div><div class="chips" id="nc"></div>
+    ${p ? `<div class="lbl">สถานะ</div><div class="chips" id="no"></div>` : ''}
+    <div class="row"><button class="btn" id="cx">ยกเลิก</button><button class="btn ok" id="sv">บันทึก</button></div>
+    ${p ? '<button class="btn del wide" id="dl">ลบประโยคนี้</button>' : ''}`);
+  let ok = p ? !!p.ok : false;
+  const chipsL = () => $('nl').innerHTML = ['ไทย','English'].map(x => `<button class="chip${x===l?' on':''}" data-v="${x}">${x}</button>`).join('');
+  const chipsC = () => $('nc').innerHTML = cats.map(x => `<button class="chip${x===c?' on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('') + '<button class="chip add" data-new="1">+ หมวดใหม่</button>';
+  const chipsO = () => { if ($('no')) $('no').innerHTML = [[false,'กำลังฝึก'],[true,'คล่องแล้ว']].map(([v,t]) => `<button class="chip${v===ok?' on':''}" data-v="${v}">${t}</button>`).join(''); };
+  chipsL(); chipsC(); chipsO();
+  $('nl').onclick = e => { const b = e.target.closest('[data-v]'); if (b){ l = b.dataset.v; chipsL(); } };
+  $('nc').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    if (b.dataset.new){
+      b.outerHTML = '<input type="text" id="newcat" placeholder="ชื่อหมวด แล้วกด Enter" style="margin:0;width:180px;flex:none">';
+      const inp = $('newcat'); inp.focus();
+      const add = () => { const v = inp.value.trim(); if (v && !cats.includes(v)){ cats.push(v); LS.set('cats', cats); } if (v) c = v; chipsC(); };
+      inp.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); add(); } };
+      inp.onblur = add;
+      return;
+    }
+    c = b.dataset.v; chipsC();
+  };
+  if ($('no')) $('no').onclick = e => { const b = e.target.closest('[data-v]'); if (b){ ok = b.dataset.v === 'true'; chipsO(); } };
+  $('cx').onclick = closeSheet;
+  $('sv').onclick = async () => {
+    const t = $('nt').value.trim(); if (!t){ toast('พิมพ์ประโยคก่อนนะคะ'); return; }
+    const o = p || {id: uid(), created: Date.now(), count: 0, last: 0};
+    Object.assign(o, {t, n: $('nn').value.trim(), l, c, ok});
+    await put('phrases', o);
+    if (!p) phrases.unshift(o);
+    LS.set('lastLang', l); LS.set('lastCat', c);
+    closeSheet(); renderBank(); renderToday();
+    toast(p ? 'บันทึกแล้ว' : 'เพิ่มในคลังแล้ว');
+  };
+  if (p) $('dl').onclick = () => confirmBox('ลบประโยคนี้และเสียงที่อัดไว้ทั้งหมด?', 'ลบ', async () => {
+    await del('phrases', p.id);
+    for (const r of recMeta.filter(r => r.phraseId === p.id)) await del('recs', r.id);
+    recMeta = recMeta.filter(r => r.phraseId !== p.id);
+    phrases = phrases.filter(x => x.id !== p.id);
+    closeSheet(); renderBank(); renderToday(); renderHist(); toast('ลบแล้ว');
+  });
+}
+function confirmBox(msg, yes, fn){
+  openSheet(`<h3>${esc(msg)}</h3><p class="small">ลบแล้วเอาคืนไม่ได้ ถ้าไม่ได้สำรองไว้</p><div class="row"><button class="btn" id="cn">ไม่ลบ</button><button class="btn co" id="cy">${esc(yes)}</button></div>`);
+  $('cn').onclick = closeSheet; $('cy').onclick = fn;
+}
+
+/* ---------- history ---------- */
+function renderHist(){
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $('mlabel').textContent = `${TH_M[m]} ${y + 543}`;
+  const first = new Date(y, m, 1).getDay(), n = new Date(y, m+1, 0).getDate(), t = dkey();
+  let s = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(x => `<span class="h">${x}</span>`).join('') + '<span></span>'.repeat(first);
+  for (let d = 1; d <= n; d++){ const k = `${y}-${pad(m+1)}-${pad(d)}`; s += `<span class="${days[k]?'d':''}${k===t?' td':''}">${d}</span>`; }
+  $('cal').innerHTML = s;
+  const total = Object.values(days).reduce((a,b) => a + b.n, 0);
+  $('stats').innerHTML = `<div class="st"><b>${streak()}</b><span>วันติดกัน</span></div><div class="st"><b>${total}</b><span>ครั้งที่ฝึก</span></div><div class="st"><b>${phrases.filter(p => p.ok).length}</b><span>คล่องแล้ว</span></div>`;
+  const list = recMeta.slice(0, 60);
+  $('recTitle').textContent = `เสียงที่อัดไว้ (${recMeta.length})`;
+  $('recs').innerHTML = list.length ? list.map(r => `<div class="item"><button class="play" data-p="${esc(r.id)}" aria-label="เล่น">▶</button><div class="t"><b>${esc(r.text)}</b><span class="m">${esc(dayLabel(r.date))} · ${fmtDur(r.dur||0)}</span></div><button class="x" data-x="${esc(r.id)}" aria-label="ลบเสียง">✕</button></div>`).join('')
+    : '<div class="empty"><p>ยังไม่มีเสียง ไปฝึกหน้า "ฝึกวันนี้" ก่อนนะคะ</p></div>';
+}
+$('recs').onclick = e => {
+  const p = e.target.closest('[data-p]'); if (p){ playRec(p.dataset.p); return; }
+  const x = e.target.closest('[data-x]');
+  if (x) confirmBox('ลบเสียงนี้?', 'ลบ', async () => { await del('recs', x.dataset.x); recMeta = recMeta.filter(r => r.id !== x.dataset.x); closeSheet(); renderHist(); renderToday(); toast('ลบเสียงแล้ว'); });
+};
+$('pm').onclick = () => { calMonth.setMonth(calMonth.getMonth()-1); renderHist(); };
+$('nm').onclick = () => { calMonth.setMonth(calMonth.getMonth()+1); renderHist(); };
+
+/* ---------- settings + backup ---------- */
+$('gear').onclick = () => {
+  openSheet(`<h3>ตั้งค่า</h3>
+    <div class="lbl">ฝึกวันละกี่ประโยค</div><div class="chips" id="gl">${[3,5,7,10].map(n => `<button class="chip${n===goalN?' on':''}" data-n="${n}">${n} ประโยค</button>`).join('')}</div>
+    <div class="sep"></div>
+    <h3>สำรองข้อมูล</h3>
+    <p class="small">ข้อมูลและเสียงอยู่ในมือถือเครื่องนี้เท่านั้น ถ้าลบไอคอนแอป ข้อมูลจะหาย สำรองไว้ใน Files หรือส่งเข้า LINE ตัวเองบ่อยๆ นะคะ</p>
+    <button class="btn ok wide" id="bz">สำรองทั้งหมด พร้อมเสียง (.zip)</button>
+    <button class="btn wide" id="bj">สำรองเฉพาะประโยค (.json ไฟล์เล็ก)</button>
+    <button class="btn wide" id="rs">กู้คืนจากไฟล์สำรอง</button>
+    <div class="sep"></div>
+    <p class="small">ฝึกพูด เวอร์ชัน ${APP_VERSION}</p>
+    <button class="btn wide" id="cl">ปิด</button>`);
+  $('gl').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; goalN = +b.dataset.n; LS.set('goal', goalN); [...$('gl').children].forEach(x => x.classList.toggle('on', x === b)); renderToday(); };
+  $('bz').onclick = () => backup(true);
+  $('bj').onclick = () => backup(false);
+  $('rs').onclick = () => $('fileIn').click();
+  $('cl').onclick = closeSheet;
+};
+
+const extOf = mime => /webm/.test(mime) ? 'webm' : /aac/.test(mime) ? 'aac' : 'm4a';
+async function backup(withAudio){
+  try {
+    toast('กำลังเตรียมไฟล์…');
+    const data = {app:'fukpood', version: APP_VERSION, exported: Date.now(), phrases, days: Object.values(days), cats, goal: goalN, recs: []};
+    const stamp = dkey().replace(/-/g, '');
+    let blob, name;
+    if (withAudio){
+      const recs = await all('recs'); const files = [];
+      for (const r of recs){
+        const f = `audio/${r.id}.${extOf(r.mime)}`;
+        data.recs.push({id:r.id, phraseId:r.phraseId, text:r.text, date:r.date, at:r.at, dur:r.dur, mime:r.mime, file:f});
+        files.push({name: f, data: new Uint8Array(await r.blob.arrayBuffer())});
+      }
+      files.unshift({name:'data.json', data: new TextEncoder().encode(JSON.stringify(data, null, 1))});
+      blob = new Blob([makeZip(files)], {type:'application/zip'}); name = `fukpood-backup-${stamp}.zip`;
+    } else {
+      blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}); name = `fukpood-phrases-${stamp}.json`;
+    }
+    await saveFile(blob, name);
+    LS.set('lastBackup', Date.now());
+  } catch (e){ toast('สำรองไม่สำเร็จ: ' + (e.message || e)); }
+}
+async function saveFile(blob, name){
+  const file = new File([blob], name, {type: blob.type});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title: name}); toast('สำรองแล้ว'); return; }
+    catch (e){ if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('ดาวน์โหลดไฟล์สำรองแล้ว');
+}
+$('fileIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    let data, files = {};
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (buf[0] === 0x50 && buf[1] === 0x4b){
+      files = await readZip(buf);
+      if (!files['data.json']) throw new Error('ไม่พบ data.json ในไฟล์');
+      data = JSON.parse(new TextDecoder().decode(files['data.json']));
+    } else data = JSON.parse(new TextDecoder().decode(buf));
+    if (data.app !== 'fukpood') throw new Error('ไม่ใช่ไฟล์สำรองของแอปนี้');
+    const have = new Set(phrases.map(p => p.id)), haveText = new Set(phrases.map(p => p.t.trim()));
+    let np = 0, nr = 0;
+    for (const p of data.phrases || []){ if (have.has(p.id) || haveText.has((p.t||'').trim())) continue; await put('phrases', p); np++; }
+    for (const d of data.days || []){ const cur = days[d.date]; if (!cur || cur.n < d.n) await put('days', d); }
+    const haveR = new Set(recMeta.map(r => r.id));
+    for (const r of data.recs || []){
+      if (haveR.has(r.id) || !files[r.file]) continue;
+      const {file, ...rest} = r;
+      await put('recs', {...rest, blob: new Blob([files[file]], {type: r.mime})}); nr++;
+    }
+    for (const c of data.cats || []) if (!cats.includes(c)) cats.push(c);
+    LS.set('cats', cats);
+    await loadAll(); renderAll(); closeSheet();
+    toast(`กู้คืนแล้ว: ประโยคใหม่ ${np} · เสียง ${nr}`);
+  } catch (err){ toast('กู้คืนไม่ได้: ' + (err.message || err)); }
+};
+
+/* ---------- tiny zip (store) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files){
+    const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cdSize = central.reduce((a,b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
+}
+async function readZip(u){
+  const v = new DataView(u.buffer, u.byteOffset, u.byteLength), dec = new TextDecoder(), out = {};
+  let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('ไฟล์ zip เสีย');
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++){
+    const method = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+    const start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+    let data = u.subarray(start, start + csz);
+    if (method === 8){ data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+    if (!name.endsWith('/')) out[name] = data;
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  if (mr) stopRec();
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 's-' + t.dataset.s));
+  $('fab').hidden = t.dataset.s !== 'bank';
+  closeSheet();
+  if (t.dataset.s === 'hist') renderHist();
+});
+function renderAll(){ renderToday(); renderBank(); renderHist(); }
+
+/* ---------- update banner ---------- */
+function showBar(text, btn, fn){ $('uptext').textContent = text; $('upbtn').textContent = btn; $('upbtn').onclick = fn; $('upbar').hidden = false; }
+const seen = LS.get('seenVersion', null);
+if (seen && seen !== APP_VERSION) showBar(`อัปเดตแล้ว (เวอร์ชัน ${APP_VERSION}) ${WHATS_NEW}`, 'โอเค', () => $('upbar').hidden = true);
+LS.set('seenVersion', APP_VERSION);
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    const ask = w => showBar('มีเวอร์ชันใหม่', 'อัปเดต', () => { w.postMessage('skip'); $('upbar').hidden = true; });
+    if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); });
+    });
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {});
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
+}
+
+/* ---------- start ---------- */
+document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
+document.addEventListener('gesturestart', e => e.preventDefault());
+(async () => {
+  try {
+    db = await openDB();
+    navigator.storage?.persist?.().catch(() => {});
+    await loadAll();
+  } catch (e){ toast('เปิดที่เก็บข้อมูลไม่ได้: ' + (e.message || e)); }
+  renderAll();
+  const lb = LS.get('lastBackup', 0);
+  if (phrases.length >= 5 && Date.now() - lb > 7 * 864e5) setTimeout(() => toast('ไม่ได้สำรองข้อมูลมา 7 วันแล้ว กด ⚙︎ ในหน้าประวัติ'), 1500);
+})();
+}
