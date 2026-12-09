@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.2.0';
-const WHATS_NEW = 'มีประโยคแนะนำจาก Claude ทุกเช้า ดูได้ที่หน้าฝึกวันนี้ เลือกอันที่ใช้จริงเข้าคลัง';
+const APP_VERSION = '1.2.1';
+const WHATS_NEW = 'ตัวอย่างและประโยคแนะนำภาษาไทยเปลี่ยนเป็นแบบผู้ชายพูด (ครับ) แล้ว';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -235,7 +235,7 @@ function openEdit(p){
   let l = p ? p.l : LS.get('lastLang', 'ไทย'), c = p ? p.c : LS.get('lastCat', cats[0]);
   if (!cats.includes(c)) c = cats[0];
   openSheet(`<h3>${p ? 'แก้ประโยค' : 'เพิ่มประโยคที่พูดบ่อย'}</h3>
-    <textarea id="nt" placeholder="เช่น บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินค่ะ">${esc(p?.t)}</textarea>
+    <textarea id="nt" placeholder="เช่น บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินครับ">${esc(p?.t)}</textarea>
     <input type="text" id="nn" placeholder="โน้ตช่วยจำ (ไม่ใส่ก็ได้) เช่น ยิ้มก่อนพูด" value="${esc(p?.n)}">
     <div class="lbl">ภาษา</div><div class="chips" id="nl"></div>
     <div class="lbl">ใช้ตอนไหน</div><div class="chips" id="nc"></div>
@@ -447,7 +447,7 @@ $('imp').onclick = () => {
     <button class="btn co wide" id="pg">นำเข้าข้อความที่วาง</button>
     <div class="lbl">รูปแบบไฟล์</div>
     <pre># ขายบ๊วย
-บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินค่ะ | ลองชิมก่อนได้นะคะ
+บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินครับ | ลองชิมก่อนได้นะครับ
 # ทักลูกค้า
 Welcome! Would you like to try our plum juice?</pre>
     <p class="small">บรรทัดที่ขึ้นต้นด้วย # คือหมวด หนึ่งบรรทัดคือหนึ่งประโยค หลัง | คือโน้ตช่วยจำ (ไม่ใส่ก็ได้) แอปดูภาษาให้เอง</p>
