@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.1.0';
-const WHATS_NEW = 'นำเข้าคลังประโยคได้แล้ว กด ⤓ นำเข้า ในหน้าคลังประโยค เลือกไฟล์ หรือวางข้อความจาก Claude';
+const APP_VERSION = '1.2.0';
+const WHATS_NEW = 'มีประโยคแนะนำจาก Claude ทุกเช้า ดูได้ที่หน้าฝึกวันนี้ เลือกอันที่ใช้จริงเข้าคลัง';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -441,7 +441,8 @@ async function importPhrases(text){
 $('imp').onclick = () => {
   openSheet(`<h3>นำเข้าคลังประโยค</h3>
     <p class="small">เลือกไฟล์ .txt / .csv / .json หรือคัดลอกข้อความจาก Claude มาวาง ประโยคที่มีอยู่แล้วจะไม่ซ้ำ</p>
-    <button class="btn ok wide" id="pf">เลือกไฟล์</button>
+    <button class="btn ok wide" id="pd">✨ ประโยคแนะนำวันนี้จาก Claude</button>
+    <button class="btn wide" id="pf">เลือกไฟล์</button>
     <textarea id="pt" placeholder="หรือวางข้อความที่นี่"></textarea>
     <button class="btn co wide" id="pg">นำเข้าข้อความที่วาง</button>
     <div class="lbl">รูปแบบไฟล์</div>
@@ -452,6 +453,7 @@ Welcome! Would you like to try our plum juice?</pre>
     <p class="small">บรรทัดที่ขึ้นต้นด้วย # คือหมวด หนึ่งบรรทัดคือหนึ่งประโยค หลัง | คือโน้ตช่วยจำ (ไม่ใส่ก็ได้) แอปดูภาษาให้เอง</p>
     <button class="btn wide" id="pc">ปิด</button>`);
   $('pf').onclick = () => $('phraseIn').click();
+  $('pd').onclick = () => openDaily();
   $('pg').onclick = () => { const t = $('pt').value.trim(); if (!t){ toast('วางข้อความก่อนนะคะ'); return; } importPhrases(t); };
   $('pc').onclick = closeSheet;
 };
@@ -479,6 +481,58 @@ function csvToLines(text){
     ? {t: r[ti], l: r[idx(['ภาษา','lang','l','language'])], c: r[idx(['หมวด','category','cat','c'])], n: r[idx(['โน้ต','note','n'])]}
     : {t: r[0], c: r[1], n: r[2]});
   return JSON.stringify(objs.filter(o => o.t && o.t.trim()));
+}
+
+
+/* ---------- daily suggestions from Claude ---------- */
+let daily = null;
+async function fetchDaily(){
+  try {
+    const r = await fetch('daily.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !Array.isArray(j.phrases)) return;
+    daily = j; showSug();
+  } catch {}
+}
+function newDaily(){
+  if (!daily) return [];
+  const have = new Set(phrases.map(p => p.t.trim().toLowerCase()));
+  return daily.phrases.filter(x => x && x.t && !have.has(String(x.t).trim().toLowerCase()));
+}
+function showSug(){
+  const b = $('sug'); if (!b) return;
+  const n = newDaily().length;
+  const seen = LS.get('dailySeen', '');
+  if (!daily || !n || seen === daily.date){ b.hidden = true; return; }
+  b.innerHTML = `✨<span>Claude แนะนำ ${n} ประโยคใหม่วันนี้</span>ดู ›`;
+  b.hidden = false;
+}
+$('sug').onclick = () => openDaily();
+function openDaily(){
+  const list = newDaily();
+  if (!daily){ toast('ยังไม่มีประโยคแนะนำ ลองใหม่ภายหลังนะคะ'); return; }
+  if (!list.length){ toast('ประโยคแนะนำวันนี้อยู่ในคลังครบแล้ว'); return; }
+  const on = new Set(list.map((_, i) => i));
+  const d = daily.date ? dayLabel(daily.date) : '';
+  const draw = () => {
+    $('dl2').innerHTML = list.map((x, i) => `<button class="item pick${on.has(i)?' on':''}" data-i="${i}"><span class="ck">${on.has(i)?'✓':''}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.l || (hasThai(x.t)?'ไทย':'English'))} · ${esc(x.c || 'ทั่วไป')}${x.n ? ' · ' + esc(x.n) : ''}</span></div></button>`).join('');
+    $('da').textContent = on.size ? `เพิ่ม ${on.size} ประโยคเข้าคลัง` : 'เลือกอย่างน้อย 1 ประโยค';
+    $('da').disabled = !on.size;
+  };
+  openSheet(`<h3>✨ Claude แนะนำ ${esc(d)}</h3>
+    <p class="small">เลือกเฉพาะประโยคที่หม่ำจะได้ใช้จริง อันไหนไม่ใช้ แตะเพื่อเอาออก</p>
+    <div id="dl2"></div>
+    <button class="btn ok wide" id="da"></button>
+    <button class="btn wide" id="dx">ไม่เอาวันนี้</button>`);
+  draw();
+  $('dl2').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i; on.has(i) ? on.delete(i) : on.add(i); draw(); };
+  $('da').onclick = async () => {
+    LS.set('dailySeen', daily.date);
+    await importPhrases(JSON.stringify(list.filter((_, i) => on.has(i))));
+    showSug();
+  };
+  $('dx').onclick = () => { LS.set('dailySeen', daily.date); closeSheet(); showSug(); };
 }
 
 /* ---------- tiny zip (store) ---------- */
@@ -529,7 +583,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   closeSheet();
   if (t.dataset.s === 'hist') renderHist();
 });
-function renderAll(){ renderToday(); renderBank(); renderHist(); }
+function renderAll(){ renderToday(); renderBank(); renderHist(); showSug(); }
 
 /* ---------- update banner ---------- */
 function showBar(text, btn, fn){ $('uptext').textContent = text; $('upbtn').textContent = btn; $('upbtn').onclick = fn; $('upbar').hidden = false; }
@@ -562,6 +616,8 @@ document.addEventListener('gesturestart', e => e.preventDefault());
     await loadAll();
   } catch (e){ toast('เปิดที่เก็บข้อมูลไม่ได้: ' + (e.message || e)); }
   renderAll();
+  fetchDaily();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchDaily(); });
   const lb = LS.get('lastBackup', 0);
   if (phrases.length >= 5 && Date.now() - lb > 7 * 864e5) setTimeout(() => toast('ไม่ได้สำรองข้อมูลมา 7 วันแล้ว กด ⚙︎ ในหน้าประวัติ'), 1500);
 })();
