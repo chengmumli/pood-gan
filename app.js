@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.5.1';
-const WHATS_NEW = 'Claude ส่งประโยคใหม่วันละ 100 ประโยค (อังกฤษ 80 ไทย 20) ชุดก่อนหน้าพับเก็บไว้ กดชื่อวันเพื่อเปิด';
+const APP_VERSION = '1.6.0';
+const WHATS_NEW = 'เสียงที่อัดของวันก่อนๆ ลบเองทุกวัน เก็บแค่ของวันนี้ เปลี่ยนเป็น 7 วัน 30 วัน หรือไม่ลบได้ที่ ⚙︎ หน้าประวัติ';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -54,6 +54,7 @@ let cats = LS.get('cats', DEFAULT_CATS);
 let goalN = LS.get('goal', 100);
 if (LS.get('goalV', 0) < 2){ goalN = 100; LS.set('goal', 100); LS.set('goalV', 2); }
 let enGoal = LS.get('enGoal', 100);
+let keepDays = LS.get('keepDays', 1); // 1 = เก็บแค่วันนี้, 0 = ไม่ลบ
 const wc = t => String(t).trim().split(/\s+/).filter(w => /[A-Za-z]/.test(w)).length;
 let filter = 'ทั้งหมด';
 let calMonth = new Date(); calMonth.setDate(1);
@@ -65,6 +66,16 @@ async function loadAll(){
   recMeta = recs.map(r => ({id:r.id, phraseId:r.phraseId, date:r.date, at:r.at, dur:r.dur, text:r.text}));
   recMeta.sort((a,b) => b.at - a.at);
   days = {}; (await all('days')).forEach(d => days[d.date] = d);
+}
+
+/* ---------- auto-delete old recordings ---------- */
+async function cleanupRecs(){
+  if (!keepDays) return 0;
+  const cut = new Date(); cut.setDate(cut.getDate() - (keepDays - 1)); const ck = dkey(cut);
+  const old = recMeta.filter(r => r.date < ck);
+  for (const r of old) await del('recs', r.id);
+  if (old.length) recMeta = recMeta.filter(r => r.date >= ck);
+  return old.length;
 }
 
 /* ---------- today plan ---------- */
@@ -336,6 +347,7 @@ $('gear').onclick = () => {
   openSheet(`<h3>ตั้งค่า</h3>
     <div class="lbl">ฝึกวันละกี่ประโยค</div><div class="chips" id="gl">${[10,30,50,100].map(n => `<button class="chip${n===goalN?' on':''}" data-n="${n}">${n} ประโยค</button>`).join('')}</div>
     <div class="lbl">เป้าพูดอังกฤษต่อวัน (แอปจะเพิ่มประโยคอังกฤษจนครบ)</div><div class="chips" id="egl">${[0,50,100,150].map(n => `<button class="chip${n===enGoal?' on':''}" data-n="${n}">${n ? n + ' คำ' : 'ปิด'}</button>`).join('')}</div>
+    <div class="lbl">เก็บเสียงที่อัดไว้กี่วัน (เก่ากว่านี้ลบเองทุกวัน)</div><div class="chips" id="kd">${[[1,'วันนี้เท่านั้น'],[7,'7 วัน'],[30,'30 วัน'],[0,'ไม่ลบ']].map(([n,t]) => `<button class="chip${n===keepDays?' on':''}" data-n="${n}">${t}</button>`).join('')}</div>
     <div class="sep"></div>
     <h3>สำรองข้อมูล</h3>
     <p class="small">ข้อมูลและเสียงอยู่ในมือถือเครื่องนี้เท่านั้น ถ้าลบไอคอนแอป ข้อมูลจะหาย สำรองไว้ใน Files หรือส่งเข้า LINE ตัวเองบ่อยๆ นะคะ</p>
@@ -346,6 +358,7 @@ $('gear').onclick = () => {
     <p class="small">ฝึกพูด เวอร์ชัน ${APP_VERSION}</p>
     <button class="btn wide" id="cl">ปิด</button>`);
   $('gl').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; goalN = +b.dataset.n; LS.set('goal', goalN); [...$('gl').children].forEach(x => x.classList.toggle('on', x === b)); renderToday(); };
+  $('kd').onclick = async e => { const b = e.target.closest('[data-n]'); if (!b) return; keepDays = +b.dataset.n; LS.set('keepDays', keepDays); [...$('kd').children].forEach(x => x.classList.toggle('on', x === b)); const n = await cleanupRecs(); renderHist(); renderToday(); if (n) toast(`ลบเสียงเก่า ${n} ไฟล์แล้ว`); };
   $('egl').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; enGoal = +b.dataset.n; LS.set('enGoal', enGoal); [...$('egl').children].forEach(x => x.classList.toggle('on', x === b)); renderToday(); };
   $('bz').onclick = () => backup(true);
   $('bj').onclick = () => backup(false);
@@ -688,9 +701,12 @@ document.addEventListener('gesturestart', e => e.preventDefault());
     db = await openDB();
     navigator.storage?.persist?.().catch(() => {});
     await loadAll();
+    await cleanupRecs();
   } catch (e){ toast('เปิดที่เก็บข้อมูลไม่ได้: ' + (e.message || e)); }
   renderAll();
   fetchDaily(); fetchHistory();
+  let lastDay = dkey();
+  document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && dkey() !== lastDay){ lastDay = dkey(); await cleanupRecs(); renderAll(); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchDaily(); });
   const lb = LS.get('lastBackup', 0);
   if (phrases.length >= 5 && Date.now() - lb > 7 * 864e5) setTimeout(() => toast('ไม่ได้สำรองข้อมูลมา 7 วันแล้ว กด ⚙︎ ในหน้าประวัติ'), 1500);
