@@ -1,7 +1,7 @@
 'use strict';
 {
-const APP_VERSION = '1.6.0';
-const WHATS_NEW = 'เสียงที่อัดของวันก่อนๆ ลบเองทุกวัน เก็บแค่ของวันนี้ เปลี่ยนเป็น 7 วัน 30 วัน หรือไม่ลบได้ที่ ⚙︎ หน้าประวัติ';
+const APP_VERSION = '1.7.0';
+const WHATS_NEW = 'เพิ่มภาษาอาข่าแล้ว ใส่ความหมายไทยและอัดเสียงต้นแบบไว้ฟังก่อนพูดตามได้';
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -48,8 +48,10 @@ const del = (store, k) => req(tx(store, 'readwrite').delete(k));
 const get = (store, k) => req(tx(store).get(k));
 
 /* ---------- state ---------- */
+const LANGS = ['ไทย','English','อาข่า'];
+const normLang = v => { v = String(v ?? '').trim(); return /^(en|eng|english|อังกฤษ)/i.test(v) ? 'English' : /^(th|thai|ไทย)/i.test(v) ? 'ไทย' : /^(akha|aka|ahk|อาข่า|อาค่า|อีก้อ)/i.test(v) ? 'อาข่า' : ''; };
 const DEFAULT_CATS = ['ขายบ๊วย','เช่าชุด','ทักลูกค้า','TikTok','ทั่วไป'];
-let phrases = [], recMeta = [], days = {};
+let phrases = [], recMeta = [], days = {}, refMap = {}; // refMap: phraseId -> id ของเสียงต้นแบบ
 let cats = LS.get('cats', DEFAULT_CATS);
 let goalN = LS.get('goal', 100);
 if (LS.get('goalV', 0) < 2){ goalN = 100; LS.set('goal', 100); LS.set('goalV', 2); }
@@ -63,7 +65,8 @@ async function loadAll(){
   phrases = await all('phrases');
   phrases.sort((a,b) => b.created - a.created);
   const recs = await all('recs');
-  recMeta = recs.map(r => ({id:r.id, phraseId:r.phraseId, date:r.date, at:r.at, dur:r.dur, text:r.text}));
+  refMap = {}; recs.filter(r => r.ref).forEach(r => refMap[r.phraseId] = r.id);
+  recMeta = recs.filter(r => !r.ref).map(r => ({id:r.id, phraseId:r.phraseId, date:r.date, at:r.at, dur:r.dur, text:r.text}));
   recMeta.sort((a,b) => b.at - a.at);
   days = {}; (await all('days')).forEach(d => days[d.date] = d);
 }
@@ -207,10 +210,11 @@ function renderToday(){
   const mine = justRecorded || recMeta.find(r => r.phraseId === p.id && r.date === dkey())?.id;
   body.innerHTML = `
     <div class="big"><div class="tags"><span class="tag">${esc(p.l)}</span><span class="tag">${esc(p.c)}</span>${p.ok?'<span class="tag">คล่องแล้ว</span>':''}</div>
-      <div class="say">${esc(p.t)}</div><div class="hint">${p.n ? '💡 ' + esc(p.n) : ''}</div></div>
+      <div class="say">${esc(p.t)}</div>${p.m ? `<div class="mean">🇹🇭 ${esc(p.m)}</div>` : ''}<div class="hint">${p.n ? '💡 ' + esc(p.n) : ''}</div></div>
     ${phrases.length < goalN ? `<p class="small" style="margin:14px 2px 0">คลังมี ${phrases.length} ประโยค แอปจะวนซ้ำให้ครบ ${goalN} ครั้ง ยิ่งนำเข้าเยอะ ยิ่งได้ประโยคหลากหลาย</p>` : ''}
     <div class="mic"><button class="rec" id="rec" aria-label="อัดเสียง"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
       <div class="time" id="tm">${mine ? 'อัดใหม่ได้ ถ้ายังไม่พอใจ' : 'อ่านออกเสียง แล้วกดเพื่ออัด'}</div></div>
+    ${refMap[p.id] ? '<button class="btn wide" id="rf" style="margin:0 0 8px">▶ ฟังเสียงต้นแบบ</button>' : ''}
     <div class="row">
       <button class="btn" id="me" ${mine?'':'disabled'}>▶ ฟังเสียงตัวเอง</button>
       <button class="btn" id="yd" ${prev?'':'disabled'}>▶ ${prev ? 'ฟังครั้งก่อน (' + esc(dayLabel(prev.date)) + ')' : 'ยังไม่มีครั้งก่อน'}</button>
@@ -219,6 +223,7 @@ function renderToday(){
     </div>`;
   $('rec').onclick = () => { if (mr) stopRec(); else if (!tick) startRec(); };
   $('me').onclick = () => mine && playRec(mine);
+  if ($('rf')) $('rf').onclick = () => playRec(refMap[p.id]);
   $('yd').onclick = () => prev && playRec(prev.id);
   $('again').onclick = () => markDone(false);
   $('done').onclick = () => markDone(true);
@@ -240,19 +245,19 @@ async function markDone(ok){
 /* ---------- bank ---------- */
 function renderBank(){
   const q = $('q').value.trim().toLowerCase();
-  const opts = ['ทั้งหมด','ไทย','English','กำลังฝึก','คล่องแล้ว', ...cats];
+  const opts = ['ทั้งหมด', ...LANGS, 'กำลังฝึก','คล่องแล้ว', ...cats];
   if (!opts.includes(filter)) filter = 'ทั้งหมด';
   $('ch').innerHTML = opts.map(o => `<button class="chip${o===filter?' on':''}" data-f="${esc(o)}">${esc(o)}</button>`).join('');
   const rows = phrases.filter(p => {
-    if (q && !(p.t.toLowerCase().includes(q) || (p.n||'').toLowerCase().includes(q))) return false;
+    if (q && !(p.t.toLowerCase().includes(q) || (p.n||'').toLowerCase().includes(q) || (p.m||'').toLowerCase().includes(q))) return false;
     if (filter === 'ทั้งหมด') return true;
-    if (filter === 'ไทย' || filter === 'English') return p.l === filter;
+    if (LANGS.includes(filter)) return p.l === filter;
     if (filter === 'กำลังฝึก') return !p.ok;
     if (filter === 'คล่องแล้ว') return p.ok;
     return p.c === filter;
   });
   $('bankCount').textContent = `${phrases.length} ประโยค`;
-  $('list').innerHTML = rows.length ? rows.map(p => `<button class="item" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.t)}</b><span class="m">${esc(p.l)} · ${esc(p.c)}${p.count ? ' · ฝึกแล้ว ' + p.count + ' ครั้ง' : ''}</span></div><span class="lv ${p.ok?'a':'b'}">${p.ok?'คล่องแล้ว':'กำลังฝึก'}</span></button>`).join('')
+  $('list').innerHTML = rows.length ? rows.map(p => `<button class="item" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.t)}</b><span class="m">${esc(p.l)} · ${esc(p.c)}${p.m ? ' · ' + esc(p.m) : ''}${p.count ? ' · ฝึกแล้ว ' + p.count + ' ครั้ง' : ''}</span></div><span class="lv ${p.ok?'a':'b'}">${p.ok?'คล่องแล้ว':'กำลังฝึก'}</span></button>`).join('')
     : `<div class="empty"><p>${phrases.length ? 'ไม่พบประโยคที่ค้นหา' : 'ยังไม่มีประโยค กด + เพื่อเพิ่ม'}</p></div>`;
 }
 $('ch').onclick = e => { const b = e.target.closest('[data-f]'); if (b){ filter = b.dataset.f; renderBank(); } };
@@ -262,7 +267,8 @@ $('fab').onclick = () => openEdit(null);
 
 /* ---------- sheet ---------- */
 function openSheet(html){ $('sh').innerHTML = html; $('sh').classList.add('on'); $('dim').classList.add('on'); }
-function closeSheet(){ $('sh').classList.remove('on'); $('dim').classList.remove('on'); document.activeElement?.blur?.(); }
+let onClose = null;
+function closeSheet(){ const f = onClose; onClose = null; f?.(); $('sh').classList.remove('on'); $('dim').classList.remove('on'); document.activeElement?.blur?.(); }
 $('dim').onclick = closeSheet;
 
 function openEdit(p){
@@ -270,14 +276,47 @@ function openEdit(p){
   if (!cats.includes(c)) c = cats[0];
   openSheet(`<h3>${p ? 'แก้ประโยค' : 'เพิ่มประโยคที่พูดบ่อย'}</h3>
     <textarea id="nt" placeholder="เช่น บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินครับ">${esc(p?.t)}</textarea>
+    <input type="text" id="nmean" placeholder="ความหมายภาษาไทย" value="${esc(p?.m)}">
     <input type="text" id="nn" placeholder="โน้ตช่วยจำ (ไม่ใส่ก็ได้) เช่น ยิ้มก่อนพูด" value="${esc(p?.n)}">
     <div class="lbl">ภาษา</div><div class="chips" id="nl"></div>
     <div class="lbl">ใช้ตอนไหน</div><div class="chips" id="nc"></div>
     ${p ? `<div class="lbl">สถานะ</div><div class="chips" id="no"></div>` : ''}
+    <div class="lbl">เสียงต้นแบบ (ให้คนที่พูดเก่งอัดไว้ แล้วฟังก่อนพูดตาม)</div><div class="row" id="rfx"></div>
     <div class="row"><button class="btn" id="cx">ยกเลิก</button><button class="btn ok" id="sv">บันทึก</button></div>
     ${p ? '<button class="btn del wide" id="dl">ลบประโยคนี้</button>' : ''}`);
   let ok = p ? !!p.ok : false;
-  const chipsL = () => $('nl').innerHTML = ['ไทย','English'].map(x => `<button class="chip${x===l?' on':''}" data-v="${x}">${x}</button>`).join('');
+  const chipsL = () => { $('nl').innerHTML = LANGS.map(x => `<button class="chip${x===l?' on':''}" data-v="${x}">${x}</button>`).join(''); $('nmean').hidden = l !== 'อาข่า' && !$('nmean').value; };
+  // เสียงต้นแบบ: เก็บไว้ในหน่วยความจำก่อน บันทึกจริงตอนกดบันทึก
+  let refId = p ? refMap[p.id] : null, refNew = null, refDrop = false, rr = null;
+  const drawRef = () => {
+    if (!$('rfx')) return;
+    const has = refNew || (refId && !refDrop);
+    $('rfx').innerHTML = rr ? '<button class="btn co" id="rfr" style="grid-column:1/-1">■ หยุดอัด</button>'
+      : `<button class="btn" id="rfr">🎙 ${has ? 'อัดใหม่' : 'อัดเสียงต้นแบบ'}</button>` + (has ? '<button class="btn" id="rfp">▶ ฟัง</button><button class="btn del" id="rfd" style="grid-column:1/-1">ลบเสียงต้นแบบ</button>' : '');
+  };
+  drawRef();
+  onClose = () => { if (rr) rr.stop(); };
+  $('rfx').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'rfp'){ if (refNew){ stopAudio(); audio = new Audio(URL.createObjectURL(refNew.blob)); audio.play().catch(() => toast('เล่นเสียงไม่ได้')); } else playRec(refId); }
+    if (b.id === 'rfd'){ refNew = null; refDrop = true; drawRef(); }
+    if (b.id === 'rfr'){
+      if (rr){ rr.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder){ toast('เครื่องนี้อัดเสียงไม่ได้ ลองเปิดใน Safari นะคะ'); return; }
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); } catch { toast('ต้องอนุญาตให้ใช้ไมค์ก่อนนะคะ'); return; }
+      stopAudio();
+      const mime = pickMime(), ch = [], t0 = Date.now();
+      rr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+      rr.ondataavailable = ev => { if (ev.data && ev.data.size) ch.push(ev.data); };
+      rr.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(ch, {type: rr.mimeType || mime || 'audio/mp4'}); rr = null;
+        if (blob.size < 500) toast('เสียงสั้นไป ลองใหม่นะคะ'); else { refNew = {blob, dur: (Date.now() - t0) / 1000}; toast('อัดแล้ว กดบันทึกเพื่อเก็บไว้'); }
+        drawRef();
+      };
+      rr.start(); drawRef();
+    }
+  };
   const chipsC = () => $('nc').innerHTML = cats.map(x => `<button class="chip${x===c?' on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('') + '<button class="chip add" data-new="1">+ หมวดใหม่</button>';
   const chipsO = () => { if ($('no')) $('no').innerHTML = [[false,'กำลังฝึก'],[true,'คล่องแล้ว']].map(([v,t]) => `<button class="chip${v===ok?' on':''}" data-v="${v}">${t}</button>`).join(''); };
   chipsL(); chipsC(); chipsO();
@@ -298,9 +337,12 @@ function openEdit(p){
   $('cx').onclick = closeSheet;
   $('sv').onclick = async () => {
     const t = $('nt').value.trim(); if (!t){ toast('พิมพ์ประโยคก่อนนะคะ'); return; }
+    if (rr){ toast('หยุดอัดเสียงก่อนนะคะ'); return; }
     const o = p || {id: uid(), created: Date.now(), count: 0, last: 0};
-    Object.assign(o, {t, n: $('nn').value.trim(), l, c, ok});
+    Object.assign(o, {t, n: $('nn').value.trim(), m: $('nmean').value.trim(), l, c, ok});
     await put('phrases', o);
+    if ((refDrop || refNew) && refId){ await del('recs', refId); delete refMap[o.id]; }
+    if (refNew){ const r = {id: uid(), ref: true, phraseId: o.id, text: t, date: dkey(), at: Date.now(), dur: refNew.dur, mime: refNew.blob.type, blob: refNew.blob}; await put('recs', r); refMap[o.id] = r.id; }
     if (!p) phrases.unshift(o);
     LS.set('lastLang', l); LS.set('lastCat', c);
     closeSheet(); renderBank(); renderToday();
@@ -309,6 +351,7 @@ function openEdit(p){
   if (p) $('dl').onclick = () => confirmBox('ลบประโยคนี้และเสียงที่อัดไว้ทั้งหมด?', 'ลบ', async () => {
     await del('phrases', p.id);
     for (const r of recMeta.filter(r => r.phraseId === p.id)) await del('recs', r.id);
+    if (refMap[p.id]){ await del('recs', refMap[p.id]); delete refMap[p.id]; }
     recMeta = recMeta.filter(r => r.phraseId !== p.id);
     phrases = phrases.filter(x => x.id !== p.id);
     closeSheet(); renderBank(); renderToday(); renderHist(); toast('ลบแล้ว');
@@ -377,7 +420,7 @@ async function backup(withAudio){
       const recs = await all('recs'); const files = [];
       for (const r of recs){
         const f = `audio/${r.id}.${extOf(r.mime)}`;
-        data.recs.push({id:r.id, phraseId:r.phraseId, text:r.text, date:r.date, at:r.at, dur:r.dur, mime:r.mime, file:f});
+        data.recs.push({id:r.id, ref: r.ref || undefined, phraseId:r.phraseId, text:r.text, date:r.date, at:r.at, dur:r.dur, mime:r.mime, file:f});
         files.push({name: f, data: new Uint8Array(await r.blob.arrayBuffer())});
       }
       files.unshift({name:'data.json', data: new TextEncoder().encode(JSON.stringify(data, null, 1))});
@@ -415,9 +458,9 @@ $('fileIn').onchange = async e => {
     let np = 0, nr = 0;
     for (const p of data.phrases || []){ if (have.has(p.id) || haveText.has((p.t||'').trim())) continue; await put('phrases', p); np++; }
     for (const d of data.days || []){ const cur = days[d.date]; if (!cur || cur.n < d.n) await put('days', d); }
-    const haveR = new Set(recMeta.map(r => r.id));
+    const haveR = new Set([...recMeta.map(r => r.id), ...Object.values(refMap)]), haveRef = new Set(Object.keys(refMap));
     for (const r of data.recs || []){
-      if (haveR.has(r.id) || !files[r.file]) continue;
+      if (haveR.has(r.id) || !files[r.file] || (r.ref && haveRef.has(r.phraseId))) continue;
       const {file, ...rest} = r;
       await put('recs', {...rest, blob: new Blob([files[file]], {type: r.mime})}); nr++;
     }
@@ -436,9 +479,10 @@ function parsePhrases(text){
   const out = [];
   const norm = o => {
     const t = String(o.t ?? o.text ?? o['ประโยค'] ?? '').trim(); if (!t) return;
-    let l = String(o.l ?? o.lang ?? o['ภาษา'] ?? '').trim();
-    l = /^(en|eng|english|อังกฤษ)/i.test(l) ? 'English' : /^(th|thai|ไทย)/i.test(l) ? 'ไทย' : (hasThai(t) ? 'ไทย' : 'English');
-    out.push({t, l, c: String(o.c ?? o.cat ?? o.category ?? o['หมวด'] ?? '').trim() || 'ทั่วไป', n: String(o.n ?? o.note ?? o['โน้ต'] ?? '').trim()});
+    const l = normLang(o.l ?? o.lang ?? o['ภาษา']) || (hasThai(t) ? 'ไทย' : 'English');
+    const x = {t, l, c: String(o.c ?? o.cat ?? o.category ?? o['หมวด'] ?? '').trim() || 'ทั่วไป', n: String(o.n ?? o.note ?? o['โน้ต'] ?? '').trim()};
+    const m = String(o.m ?? o.meaning ?? o['ความหมาย'] ?? '').trim(); if (m) x.m = m;
+    out.push(x);
   };
   if (/^[\[{]/.test(text)){
     let j = JSON.parse(text);
@@ -446,15 +490,19 @@ function parsePhrases(text){
     for (const o of j) norm(typeof o === 'string' ? {t: o} : o);
     return out;
   }
-  let cat = 'ทั่วไป';
+  let cat = 'ทั่วไป', lang = '';
   for (let line of text.split(/\r?\n/)){
     line = line.trim();
     if (!line || /^```/.test(line)) continue;
+    const lg = line.match(/^#*\s*(?:ภาษา|lang(?:uage)?)\s*[:：]\s*(.*)$/i);
+    if (lg){ lang = normLang(lg[1]); continue; }
     const h = line.match(/^#+\s*(?:หมวด\s*[:：]?\s*)?(.+)$/);
     if (h){ cat = h[1].trim(); continue; }
     line = line.replace(/^([-*•]|\d+[.)])\s+/, '');
     const [t, ...rest] = line.split('|');
-    norm({t, c: cat, n: rest.join('|')});
+    // อาข่า: หลัง | คือความหมายไทย ถ้ามี | ที่สองคือโน้ต
+    if (lang === 'อาข่า') norm({t, l: lang, c: cat, m: rest[0], n: rest.slice(1).join('|')});
+    else norm({t, l: lang, c: cat, n: rest.join('|')});
   }
   return out;
 }
@@ -488,7 +536,12 @@ $('imp').onclick = () => {
 บ๊วยดองสูตรนี้ไม่หวานมาก ทานเพลินครับ | ลองชิมก่อนได้นะครับ
 # ทักลูกค้า
 Welcome! Would you like to try our plum juice?</pre>
-    <p class="small">บรรทัดที่ขึ้นต้นด้วย # คือหมวด หนึ่งบรรทัดคือหนึ่งประโยค หลัง | คือโน้ตช่วยจำ (ไม่ใส่ก็ได้) แอปดูภาษาให้เอง</p>
+    <p class="small">บรรทัดที่ขึ้นต้นด้วย # คือหมวด หนึ่งบรรทัดคือหนึ่งประโยค หลัง | คือโน้ตช่วยจำ (ไม่ใส่ก็ได้) แอปดูภาษาไทย/อังกฤษให้เอง</p>
+    <div class="lbl">ประโยคอาข่า</div>
+    <pre>ภาษา: อาข่า
+# ทักลูกค้า
+ประโยคอาข่า | ความหมายไทย | โน้ต (ไม่ใส่ก็ได้)</pre>
+    <p class="small">ใส่บรรทัด “ภาษา: อาข่า” ไว้ก่อน ประโยคข้างล่างจะเป็นอาข่าทั้งหมด หลัง | คือความหมายไทย</p>
     <button class="btn wide" id="pc">ปิด</button>`);
   $('pf').onclick = () => $('phraseIn').click();
   $('pd').onclick = () => openDaily();
@@ -516,7 +569,7 @@ function csvToLines(text){
   const idx = names => head.findIndex(h => names.includes(h));
   const ti = idx(['ประโยค','text','t','phrase']);
   const objs = (ti >= 0 ? rows.slice(1) : rows).map(r => ti >= 0
-    ? {t: r[ti], l: r[idx(['ภาษา','lang','l','language'])], c: r[idx(['หมวด','category','cat','c'])], n: r[idx(['โน้ต','note','n'])]}
+    ? {t: r[ti], l: r[idx(['ภาษา','lang','l','language'])], c: r[idx(['หมวด','category','cat','c'])], n: r[idx(['โน้ต','note','n'])], m: r[idx(['ความหมาย','meaning','m'])]}
     : {t: r[0], c: r[1], n: r[2]});
   return JSON.stringify(objs.filter(o => o.t && o.t.trim()));
 }
