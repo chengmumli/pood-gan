@@ -1,556 +1,551 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-19",
  "phrases": [
   {
-   "t": "New Year gift boxes are ready now.",
+   "t": "Christmas is next week, plums make a nice gift.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "gift box = กล่องของขวัญ"
+   "n": "Christmas = คริสต์มาส"
   },
   {
-   "t": "Each box has three kinds of plums.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "kinds = ชนิด"
-  },
-  {
-   "t": "You can choose the ribbon color.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "ribbon = ริบบิ้น"
-  },
-  {
-   "t": "This one is sweet, that one is salty.",
-   "l": "English",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "Honey plums are the most popular.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "popular = ขายดี"
-  },
-  {
-   "t": "We pickle them for six months.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "pickle = ดอง"
-  },
-  {
-   "t": "This jar is good for people watching sugar.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "watching sugar = คุมน้ำตาล"
-  },
-  {
-   "t": "After opening, keep the jar in the fridge.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "fridge = ตู้เย็น"
-  },
-  {
-   "t": "It lasts about one year.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "lasts = เก็บได้"
-  },
-  {
-   "t": "Buy three, get one small bag free.",
-   "l": "English",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "Do you want me to wrap it?",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "wrap = ห่อ"
-  },
-  {
-   "t": "We can ship it to Bangkok.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "ship = ส่งของ"
-  },
-  {
-   "t": "Shipping takes two or three days.",
-   "l": "English",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "Please write your address here.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "address = ที่อยู่"
-  },
-  {
-   "t": "Plum wine is for adults only.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "adults = ผู้ใหญ่"
-  },
-  {
-   "t": "My father planted these trees himself.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "planted = ปลูก"
-  },
-  {
-   "t": "The flowers bloom in January.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "bloom = ดอกบาน"
-  },
-  {
-   "t": "Would you like a receipt?",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "receipt = ใบเสร็จ"
-  },
-  {
-   "t": "Here is your change and your gift box.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "change = เงินทอน"
-  },
-  {
-   "t": "Come back when the flowers bloom!",
-   "l": "English",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "We have outfits for couples too.",
+   "t": "Weekend is busy, please book early.",
    "l": "English",
    "c": "เช่าชุด",
-   "n": "couples = คู่รัก"
+   "n": "book = จอง"
   },
   {
-   "t": "Matching outfits look great in photos.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "matching = ใส่เข้าคู่กัน"
-  },
-  {
-   "t": "The rental includes a hat and bag.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "includes = รวม"
-  },
-  {
-   "t": "Shoes are extra, fifty baht.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "extra = เพิ่มเงิน"
-  },
-  {
-   "t": "Please leave your ID card with us.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "ID card = บัตรประชาชน"
-  },
-  {
-   "t": "We return it when you bring the outfit.",
-   "l": "English",
-   "c": "เช่าชุด"
-  },
-  {
-   "t": "You can keep it for three hours.",
-   "l": "English",
-   "c": "เช่าชุด"
-  },
-  {
-   "t": "Do you need help with the belt?",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "belt = เข็มขัด"
-  },
-  {
-   "t": "Turn around, let me fix the back.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "turn around = หันหลัง"
-  },
-  {
-   "t": "This color suits you very well.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "suits you = เข้ากับคุณ"
-  },
-  {
-   "t": "Red looks great with the white flowers.",
-   "l": "English",
-   "c": "เช่าชุด"
-  },
-  {
-   "t": "The lockers are next to the fitting room.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "lockers = ตู้ล็อกเกอร์"
-  },
-  {
-   "t": "Leave your shoes on the rack, please.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "rack = ชั้นวาง"
-  },
-  {
-   "t": "The best light is around four o'clock.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "light = แสง"
-  },
-  {
-   "t": "Walk slowly and look at the trees.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "ท่าเดินถ่ายรูป"
-  },
-  {
-   "t": "Hold the umbrella a little higher.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "umbrella = ร่ม"
-  },
-  {
-   "t": "Give me your phone, I'll take one.",
-   "l": "English",
-   "c": "เช่าชุด"
-  },
-  {
-   "t": "One more, this time with a big smile!",
-   "l": "English",
-   "c": "เช่าชุด"
-  },
-  {
-   "t": "Please change back before five.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "change back = เปลี่ยนชุดคืน"
-  },
-  {
-   "t": "Thank you, the outfit is all good.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "ตอนตรวจชุดที่คืน"
-  },
-  {
-   "t": "Good morning, how was the drive up?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "drive up = ขับขึ้นเขา"
-  },
-  {
-   "t": "Is this your first time in Chiang Rai?",
+   "t": "Hello! How was your drive up here?",
    "l": "English",
    "c": "ทักลูกค้า"
   },
   {
-   "t": "Are you driving back to the city today?",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "You came at the right time.",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "Help yourself to hot water by the door.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "help yourself = เชิญตามสบาย"
-  },
-  {
-   "t": "The restroom is down the stairs on the left.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "restroom = ห้องน้ำ"
-  },
-  {
-   "t": "Sorry, we don't have Wi-Fi here.",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "Please don't pick the flowers.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "pick = เด็ด"
-  },
-  {
-   "t": "Watch your step, it's a bit steep.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "steep = ชัน"
-  },
-  {
-   "t": "Sit here and rest for a minute.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "rest = พัก"
-  },
-  {
-   "t": "Would you like to borrow a blanket?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "borrow = ยืม"
-  },
-  {
-   "t": "Sorry, I speak a little English.",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "Can you say that again, slowly?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "slowly = ช้าๆ"
-  },
-  {
-   "t": "Let me ask my sister.",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "The viewpoint is ten minutes walking.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "viewpoint = จุดชมวิว"
-  },
-  {
-   "t": "The road closes at six.",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "It gets dark early in winter.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "dark = มืด"
-  },
-  {
-   "t": "Do you want a photo together?",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "Please tag us when you post.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "tag = แท็ก"
-  },
-  {
-   "t": "Have a safe trip down the mountain!",
-   "l": "English",
-   "c": "ทักลูกค้า"
-  },
-  {
-   "t": "Good morning from our plum garden!",
+   "t": "Hi everyone, it's Saturday at the garden!",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "Look how thick the fog is today.",
+   "t": "Would you like a sample before you buy?",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "sample = ของชิม"
+  },
+  {
+   "t": "We have twenty minutes of waiting now.",
+   "l": "English",
+   "c": "เช่าชุด"
+  },
+  {
+   "t": "Are you here for photos or plums?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "So many visitors came today.",
    "l": "English",
    "c": "TikTok",
-   "n": "thick = หนา"
+   "n": "visitors = แขก"
   },
   {
-   "t": "Let me show you a gift box.",
+   "t": "We just made a new ginger plum flavor.",
    "l": "English",
-   "c": "TikTok"
+   "c": "ขายบ๊วย",
+   "n": "ginger = ขิง"
   },
   {
-   "t": "Open it with me.",
+   "t": "Did you book with us on LINE?",
    "l": "English",
-   "c": "TikTok"
+   "c": "เช่าชุด",
+   "n": "booking = การจอง"
   },
   {
-   "t": "Listen to this crunch!",
+   "t": "First time at our garden?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Let me show you around.",
    "l": "English",
    "c": "TikTok",
-   "n": "crunch = เสียงกรอบ"
+   "n": "show around = พาเดินดู"
   },
   {
-   "t": "Guess the price in the comments.",
+   "t": "It's a little sour at first, then sweet.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "sour = เปรี้ยว"
+  },
+  {
+   "t": "Which style do you like best?",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "style = แบบ"
+  },
+  {
+   "t": "Toilets are behind the shop.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "toilets = ห้องน้ำ"
+  },
+  {
+   "t": "This is where we dry the plums.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "dry = ตาก"
+  },
+  {
+   "t": "Kids usually like the honey ones.",
+   "l": "English",
+   "c": "ขายบ๊วย"
+  },
+  {
+   "t": "This is a traditional hill tribe outfit.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "hill tribe = ชาวเขา"
+  },
+  {
+   "t": "You can sit here and rest.",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Can you guess how many jars are here?",
    "l": "English",
    "c": "TikTok",
    "n": "guess = ทาย"
   },
   {
-   "t": "You guessed right, ninety-nine baht!",
+   "t": "This big jar is better value.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "better value = คุ้มกว่า"
+  },
+  {
+   "t": "The silver jewelry comes with it.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "jewelry = เครื่องประดับ"
+  },
+  {
+   "t": "Would you like some water?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Wrong! It's more than five hundred.",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "This is my father, say hello!",
+   "t": "The small pack fits in your suitcase.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "suitcase = กระเป๋าเดินทาง"
+  },
+  {
+   "t": "Please be careful with the headpiece.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "headpiece = เครื่องประดับหัว"
+  },
+  {
+   "t": "Sorry, I don't understand. Can you say it again?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Today's outfit is a Christmas special.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "special = พิเศษ"
+  },
+  {
+   "t": "Can you take it on the plane? Yes, sealed.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "sealed = ปิดผนึก"
+  },
+  {
+   "t": "Let me tie it for you.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "tie = ผูก"
+  },
+  {
+   "t": "Can you speak a little slower, please?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "slower = ช้าลง"
+  },
+  {
+   "t": "Do I look good? Be honest!",
+   "l": "English",
+   "c": "TikTok",
+   "n": "honest = พูดตรงๆ"
+  },
+  {
+   "t": "Please keep it away from the sun.",
+   "l": "English",
+   "c": "ขายบ๊วย"
+  },
+  {
+   "t": "Can you breathe okay in this one?",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "waist = เอว"
+  },
+  {
+   "t": "Let me use the translate app.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "translate = แปล"
+  },
+  {
+   "t": "Here is a quick plum recipe.",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "He has grown plums for thirty years.",
+   "t": "We make everything by hand here.",
    "l": "English",
-   "c": "TikTok",
-   "n": "grown = ปลูก"
+   "c": "ขายบ๊วย",
+   "n": "by hand = ทำมือ"
   },
   {
-   "t": "Today we try a new outfit.",
+   "t": "You can wear your jacket under it.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "jacket = เสื้อกันหนาว"
+  },
+  {
+   "t": "Which country are you visiting from?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Watch until the end for a surprise.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "surprise = เซอร์ไพรส์"
+  },
+  {
+   "t": "My mother has her own secret recipe.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "recipe = สูตร"
+  },
+  {
+   "t": "We have long skirts for cold days.",
+   "l": "English",
+   "c": "เช่าชุด"
+  },
+  {
+   "t": "Oh, welcome to Thailand!",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Comment 'plum' and I'll reply to you.",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "Do you like the blue or pink?",
+   "t": "This salty one is great with cold beer.",
+   "l": "English",
+   "c": "ขายบ๊วย"
+  },
+  {
+   "t": "The price is the same for all sizes.",
+   "l": "English",
+   "c": "เช่าชุด"
+  },
+  {
+   "t": "How long are you staying in Chiang Rai?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "I read every comment, thank you!",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "Three tips for photos in the garden.",
+   "t": "Plum vinegar is good for salad.",
    "l": "English",
-   "c": "TikTok",
-   "n": "tips = เคล็ดลับ"
+   "c": "ขายบ๊วย",
+   "n": "vinegar = น้ำส้มสายชู"
   },
   {
-   "t": "Tip one: come early in the morning.",
+   "t": "Groups of five get one free outfit.",
+   "l": "English",
+   "c": "เช่าชุด"
+  },
+  {
+   "t": "You should see the sunrise tomorrow.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "sunrise = พระอาทิตย์ขึ้น"
+  },
+  {
+   "t": "This video is for my new followers.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "followers = ผู้ติดตาม"
+  },
+  {
+   "t": "Mix one spoon with cold water.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "spoon = ช้อน"
+  },
+  {
+   "t": "Please don't sit on the wet grass.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "grass = หญ้า"
+  },
+  {
+   "t": "The coffee shop up the hill is nice.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "up the hill = บนเนิน"
+  },
+  {
+   "t": "If you like it, press the heart.",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "Tip two: wear bright colors.",
+   "t": "Sorry, we only take cash and QR.",
    "l": "English",
-   "c": "TikTok",
-   "n": "bright = สีสด"
+   "c": "ขายบ๊วย"
   },
   {
-   "t": "Tip three: walk, don't stand still.",
+   "t": "Put your hand on the fence, like this.",
    "l": "English",
-   "c": "TikTok",
-   "n": "stand still = ยืนนิ่ง"
+   "c": "เช่าชุด",
+   "n": "fence = รั้ว"
   },
   {
-   "t": "Thanks to everyone who ordered last week!",
+   "t": "Please mind the kids near the pond.",
    "l": "English",
-   "c": "TikTok",
-   "n": "ordered = สั่งซื้อ"
+   "c": "ทักลูกค้า",
+   "n": "pond = บ่อน้ำ"
   },
   {
-   "t": "Click the yellow basket to order.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "basket = ตะกร้า"
-  },
-  {
-   "t": "Only twenty boxes left today.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "left = เหลือ"
-  },
-  {
-   "t": "Tell me what you want to see next.",
+   "t": "We are only one hour from the city.",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "Bye for now, see you in the garden!",
+   "t": "Here you go, please check your change.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "count = นับ"
+  },
+  {
+   "t": "Look at the mountains, not the camera.",
+   "l": "English",
+   "c": "เช่าชุด"
+  },
+  {
+   "t": "It gets cold after the sun goes down.",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "The link to order is in my bio.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "bio = หน้าโปรไฟล์"
+  },
+  {
+   "t": "We have a ten percent discount today.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "discount = ส่วนลด"
+  },
+  {
+   "t": "Your photos will look so natural.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "natural = เป็นธรรมชาติ"
+  },
+  {
+   "t": "Do you want me to call a taxi?",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Ask me anything about plums!",
    "l": "English",
    "c": "TikTok"
   },
   {
-   "t": "ช่วงปีใหม่มีกล่องของขวัญบ๊วยแล้วครับ",
+   "t": "Order online, we send it the same day.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "same day = วันเดียวกัน"
+  },
+  {
+   "t": "Please hang the outfit back here.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "hang = แขวน"
+  },
+  {
+   "t": "Please give us a review on Google.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "review = รีวิว"
+  },
+  {
+   "t": "Next video, I'll try a new outfit.",
+   "l": "English",
+   "c": "TikTok"
+  },
+  {
+   "t": "Our shop page is on the card.",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "card = นามบัตร"
+  },
+  {
+   "t": "Here is your ID card back.",
+   "l": "English",
+   "c": "เช่าชุด"
+  },
+  {
+   "t": "Merry Christmas and happy holidays!",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "holidays = วันหยุด"
+  },
+  {
+   "t": "Thanks for watching, see you soon!",
+   "l": "English",
+   "c": "TikTok"
+  },
+  {
+   "t": "Thank you, come again next season!",
+   "l": "English",
+   "c": "ขายบ๊วย",
+   "n": "season = ฤดู"
+  },
+  {
+   "t": "Tag us when you post your photos!",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "tag = แท็ก"
+  },
+  {
+   "t": "It was nice to meet you!",
+   "l": "English",
+   "c": "ทักลูกค้า"
+  },
+  {
+   "t": "Good night from the mountains!",
+   "l": "English",
+   "c": "TikTok"
+  },
+  {
+   "t": "ใกล้คริสต์มาสแล้ว ซื้อบ๊วยเป็นของขวัญได้นะครับ",
+   "l": "ไทย",
+   "c": "ขายบ๊วย"
+  },
+  {
+   "t": "ชิมก่อนได้เลยครับ ไม่ซื้อก็ไม่เป็นไรครับ",
+   "l": "ไทย",
+   "c": "ขายบ๊วย"
+  },
+  {
+   "t": "กระปุกใหญ่คุ้มกว่าครับ",
+   "l": "ไทย",
+   "c": "ขายบ๊วย"
+  },
+  {
+   "t": "ห่อกันกระแทกให้ ขึ้นเครื่องได้ครับ",
    "l": "ไทย",
    "c": "ขายบ๊วย",
-   "n": "ชี้ไปที่กล่อง"
+   "n": "กันกระแทก = bubble wrap"
   },
   {
-   "t": "เลือกสีริบบิ้นได้เลยครับ",
+   "t": "วันนี้ลดสิบเปอร์เซ็นต์ครับ",
    "l": "ไทย",
    "c": "ขายบ๊วย"
   },
   {
-   "t": "ขวดนี้ไม่ใส่น้ำตาลครับ เหมาะกับผู้ใหญ่ครับ",
-   "l": "ไทย",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "ส่งไปกรุงเทพสองสามวันถึงครับ",
-   "l": "ไทย",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "เขียนชื่อกับเบอร์โทรไว้ตรงนี้ได้เลยครับ",
-   "l": "ไทย",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "รับใบเสร็จด้วยไหมครับ",
-   "l": "ไทย",
-   "c": "ขายบ๊วย"
-  },
-  {
-   "t": "มีชุดคู่รักด้วยนะครับ ใส่ถ่ายรูปคู่สวยมากครับ",
+   "t": "เสาร์อาทิตย์คนเยอะ จองล่วงหน้าดีกว่าครับ",
    "l": "ไทย",
    "c": "เช่าชุด"
   },
   {
-   "t": "ค่าเช่ารวมหมวกกับกระเป๋าแล้วครับ",
+   "t": "รอคิวประมาณยี่สิบนาทีนะครับ",
    "l": "ไทย",
    "c": "เช่าชุด"
   },
   {
-   "t": "รองเท้าเพิ่มห้าสิบบาทครับ",
+   "t": "ใส่เสื้อกันหนาวไว้ข้างในได้ครับ",
    "l": "ไทย",
    "c": "เช่าชุด"
   },
   {
-   "t": "ฝากบัตรไว้ก่อนนะครับ คืนชุดแล้วผมคืนบัตรให้ครับ",
+   "t": "มาห้าคน ฟรีหนึ่งชุดครับ",
    "l": "ไทย",
    "c": "เช่าชุด"
   },
   {
-   "t": "หันหลังนิดนึงครับ ผมผูกโบว์ให้ครับ",
+   "t": "ถ่ายเสร็จแล้วแท็กร้านด้วยนะครับ",
    "l": "ไทย",
    "c": "เช่าชุด"
   },
   {
-   "t": "สีนี้เข้ากับดอกบ๊วยมากเลยครับ",
-   "l": "ไทย",
-   "c": "เช่าชุด"
-  },
-  {
-   "t": "ขับขึ้นเขามาเหนื่อยไหมครับ",
+   "t": "ขับรถขึ้นมาเหนื่อยไหมครับ นั่งพักก่อนครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า"
   },
   {
-   "t": "น้ำร้อนฟรีอยู่ตรงนั้นครับ ชงชาได้เลยครับ",
+   "t": "ห้องน้ำเดินตรงไปหลังร้านเลยครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า"
   },
   {
-   "t": "ทางชันนิดนึง เดินช้าๆ นะครับ",
+   "t": "ขอโทษครับ พูดช้าๆ อีกทีได้ไหมครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า"
   },
   {
-   "t": "หนาวไหมครับ ผมมีผ้าห่มให้ยืมครับ",
+   "t": "ระวังน้องๆ ใกล้บ่อน้ำนะครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า"
   },
   {
-   "t": "โพสต์แล้วแท็กร้านด้วยนะครับ",
+   "t": "ฝากรีวิวใน Google ให้ร้านด้วยนะครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า"
   },
   {
-   "t": "วันนี้ผมจะแกะกล่องของขวัญบ๊วยให้ดูครับ",
+   "t": "วันเสาร์คนมาเที่ยวสวนเยอะมากครับ",
    "l": "ไทย",
    "c": "TikTok"
   },
   {
-   "t": "ทายราคาในคอมเมนต์กันหน่อยครับ",
+   "t": "วันนี้ผมจะพาเดินดูที่ตากบ๊วยครับ",
    "l": "ไทย",
    "c": "TikTok"
   },
   {
-   "t": "กดตะกร้าเหลืองสั่งได้เลยครับ",
+   "t": "ทายสิครับ ในนี้มีกี่กระปุก",
+   "l": "ไทย",
+   "c": "TikTok"
+  },
+  {
+   "t": "ดูให้จบนะครับ มีเซอร์ไพรส์ครับ",
+   "l": "ไทย",
+   "c": "TikTok"
+  },
+  {
+   "t": "ลิงก์สั่งซื้ออยู่หน้าโปรไฟล์ครับ",
    "l": "ไทย",
    "c": "TikTok"
   }
