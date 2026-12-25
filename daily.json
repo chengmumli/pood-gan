@@ -1,605 +1,605 @@
 {
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "phrases": [
   {
-   "t": "Merry Christmas! Today's first taste is on me.",
+   "t": "Still need a gift for New Year's Eve?",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "on me = ผมเลี้ยงเอง"
+   "n": "ชวนซื้อของขวัญปีใหม่"
   },
   {
-   "t": "Pop the lid and listen for the click.",
+   "t": "Plums are my favorite road trip snack.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "pop the lid = เปิดฝา"
+   "n": "road trip = ขับรถเที่ยวไกล"
   },
   {
-   "t": "Slice it thin and toss it in a salad.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "toss = คลุกเคล้า"
-  },
-  {
-   "t": "Boil two plums with pork ribs for soup.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "ซุปซี่โครงหมูใส่บ๊วย"
-  },
-  {
-   "t": "Squeeze the plum until the juice comes out.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "squeeze = บีบ ทำมือบีบให้ดู"
-  },
-  {
-   "t": "Pour the syrup over crushed ice.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "crushed ice = น้ำแข็งบด"
-  },
-  {
-   "t": "Freeze the juice and make ice pops.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "ice pops = ไอติมแท่ง"
-  },
-  {
-   "t": "Do you usually cook at home?",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "ชวนคุยก่อนแนะนำซอสบ๊วย"
-  },
-  {
-   "t": "This one is mellow, not sharp at all.",
-   "l": "English",
-   "c": "ขายบ๊วย",
-   "n": "mellow = รสนุ่ม ไม่บาด"
-  },
-  {
-   "t": "The flavor changes the longer you chew.",
+   "t": "Chew it slowly and the sweetness comes out.",
    "l": "English",
    "c": "ขายบ๊วย",
    "n": "chew = เคี้ยว"
   },
   {
-   "t": "Your face says it all, too sour?",
+   "t": "Scoop out two or three with this ladle.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "พูดยิ้มๆ ตอนลูกค้าทำหน้าเปรี้ยว"
+   "n": "scoop = ตัก, ladle = ทัพพี"
   },
   {
-   "t": "Have a sip of water, then try the next.",
+   "t": "Tear the bag here, along the dotted line.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "have a sip = จิบ"
+   "n": "dotted line = รอยประ ชี้ให้ดู"
   },
   {
-   "t": "Looking for something under one hundred baht?",
+   "t": "Squeeze the air out before you seal it.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "under = ไม่เกิน"
+   "n": "ไล่ลมออกก่อนปิดถุง"
   },
   {
-   "t": "Let me see what fits your budget.",
+   "t": "Bake it with chicken for a party dish.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "budget = งบ"
+   "n": "bake = อบ"
   },
   {
-   "t": "These two are the same, just different sizes.",
+   "t": "Blend one plum with ice and lime.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "ชูสองขวดเทียบกัน"
+   "n": "blend = ปั่น, lime = มะนาว"
   },
   {
-   "t": "I can mix half sweet and half salty.",
+   "t": "Pair it with cheese and crackers.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "half = ครึ่ง"
+   "n": "pair = กินคู่กัน"
   },
   {
-   "t": "Tap here to open your banking app.",
+   "t": "The saltiness wakes you right up!",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "ชี้ที่หน้าจอโทรศัพท์"
+   "n": "เค็มจนตาสว่าง"
   },
   {
-   "t": "The payment came through, you're all set.",
+   "t": "Who has a sweet tooth in your family?",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "you're all set = เรียบร้อยแล้ว"
+   "n": "sweet tooth = คนชอบของหวาน"
   },
   {
-   "t": "Sorry, I'm out of coins, is candy okay?",
+   "t": "Is your grandma okay with chewy food?",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "out of coins = เหรียญหมด"
+   "n": "chewy = เหนียว เคี้ยวหนึบ"
   },
   {
-   "t": "Don't forget your plums on the counter!",
+   "t": "This one has no seed, so it's easy to eat.",
    "l": "English",
    "c": "ขายบ๊วย",
-   "n": "เรียกลูกค้าที่ลืมของ"
+   "n": "no seed = ไม่มีเม็ด"
   },
   {
-   "t": "Red and green today? Very Christmassy!",
+   "t": "I saved the last two jars for you.",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "Christmassy = เข้ากับคริสต์มาส"
+   "c": "ขายบ๊วย",
+   "n": "saved = เก็บไว้ให้"
   },
   {
-   "t": "Do you want to stand out or blend in?",
+   "t": "Let me dust off this jar for you.",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "stand out = เด่น, blend in = กลมกลืน"
+   "c": "ขายบ๊วย",
+   "n": "dust off = ปัดฝุ่น"
   },
   {
-   "t": "Try on two and compare them.",
+   "t": "How about one for your neighbor too?",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "compare = เทียบกัน"
+   "c": "ขายบ๊วย",
+   "n": "neighbor = เพื่อนบ้าน"
   },
   {
-   "t": "Leave your sweater on, the dress is roomy.",
+   "t": "Let me go over your order one more time.",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "roomy = กว้าง ใส่สบาย"
+   "c": "ขายบ๊วย",
+   "n": "go over = ทวนรายการ"
   },
   {
-   "t": "Put your left arm in first.",
+   "t": "You paid too much, here's fifty baht back.",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "ช่วยลูกค้าใส่เสื้อ"
+   "c": "ขายบ๊วย",
+   "n": "คืนเงินที่จ่ายเกิน"
   },
   {
-   "t": "The strings go around your back twice.",
+   "t": "Want to split the bill or pay together?",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "strings = เชือกผูก"
+   "c": "ขายบ๊วย",
+   "n": "split the bill = แยกจ่าย"
   },
   {
-   "t": "Is that knot too tight?",
+   "t": "I'll tape the lid so it stays shut.",
    "l": "English",
-   "c": "เช่าชุด",
-   "n": "knot = ปม อ่านว่า น็อต"
+   "c": "ขายบ๊วย",
+   "n": "tape = ติดเทป"
   },
   {
-   "t": "Shake it out a little so it falls nicely.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "shake it out = สะบัด"
+   "t": "ขับรถไกล มีบ๊วยติดรถไว้ แก้ง่วงได้ครับ",
+   "l": "ไทย",
+   "c": "ขายบ๊วย",
+   "n": "แนะนำคนเดินทางไกล"
   },
   {
-   "t": "This embroidery took weeks to finish.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "embroidery = งานปัก"
+   "t": "ฉีกตรงรอยประนี้ได้เลยครับ",
+   "l": "ไทย",
+   "c": "ขายบ๊วย",
+   "n": "ชี้รอยประบนถุง"
   },
   {
-   "t": "Try not to pull on the beads.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "beads = ลูกปัด"
-  },
-  {
-   "t": "Swap your sneakers for these sandals.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "swap = เปลี่ยน, sneakers = ผ้าใบ"
-  },
-  {
-   "t": "A braid would look lovely with this.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "braid = ผมเปีย"
-  },
-  {
-   "t": "Tuck this flower behind your ear.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "tuck = เหน็บ"
-  },
-  {
-   "t": "Step back a bit, you're too close.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "ทำมือให้ถอยหลัง"
-  },
-  {
-   "t": "Lean your heads together, just like that.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "lean = เอียงเข้าหากัน"
-  },
-  {
-   "t": "Blow a kiss to the camera!",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "blow a kiss = ส่งจูบ"
-  },
-  {
-   "t": "Rub your hands together, like you're cold.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "rub = ถูมือ"
-  },
-  {
-   "t": "Look down, then up when I say go.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "บอกจังหวะก่อนกดถ่าย"
-  },
-  {
-   "t": "Let me take a few from up here.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "ถ่ายจากมุมสูง"
-  },
-  {
-   "t": "Keep it on a little longer, no one's waiting.",
-   "l": "English",
-   "c": "เช่าชุด",
-   "n": "ให้ใส่ต่อได้ ไม่มีคิว"
-  },
-  {
-   "t": "Merry Christmas! What a lovely day to visit.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "ทักวันคริสต์มาส"
-  },
-  {
-   "t": "Did Santa bring you anything good?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "ถามเล่นๆ ชวนยิ้ม"
-  },
-  {
-   "t": "Yes, we're open today, come on in!",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "ตอบคนถามว่าเปิดไหม"
-  },
-  {
-   "t": "What do you usually do on Christmas Day?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "usually = ปกติแล้ว"
-  },
-  {
-   "t": "Is it snowing back home right now?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "back home = ที่บ้านเกิดคุณ"
-  },
-  {
-   "t": "Who's the birthday girl today?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "ถ้าผู้ชายใช้ birthday boy"
-  },
-  {
-   "t": "Did you get up early to come here?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "get up early = ตื่นเช้า"
-  },
-  {
-   "t": "The café opens at nine, just so you know.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "just so you know = บอกไว้ก่อน"
-  },
-  {
-   "t": "Need directions to your next stop?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "directions = เส้นทาง"
-  },
-  {
-   "t": "Keep going straight until you see the bridge.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "keep going = ไปต่อเรื่อยๆ"
-  },
-  {
-   "t": "You can't miss it, it's bright red.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "can't miss it = เห็นแน่นอน"
-  },
-  {
-   "t": "Let me draw it on paper for you.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "วาดแผนที่ให้"
-  },
-  {
-   "t": "Which one of you is driving today?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "ถามคนขับ"
-  },
-  {
-   "t": "There's shade and a breeze over there.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "breeze = ลมเย็นๆ"
-  },
-  {
-   "t": "Mind your head, the branch is low.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "mind your head = ระวังหัว"
-  },
-  {
-   "t": "Let me hold the door for you.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "เปิดประตูค้างไว้ให้"
-  },
-  {
-   "t": "Is the heater warm enough for you?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "heater = เครื่องทำความร้อน"
-  },
-  {
-   "t": "Sorry, that area is for staff only.",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "staff only = เฉพาะคนในร้าน"
-  },
-  {
-   "t": "Got everything? Phone, keys, wallet?",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "ถามก่อนลูกค้ากลับ"
-  },
-  {
-   "t": "Merry Christmas, and get home safe!",
-   "l": "English",
-   "c": "ทักลูกค้า",
-   "n": "get home safe = ถึงบ้านปลอดภัย"
-  },
-  {
-   "t": "Merry Christmas from me and my plum trees!",
-   "l": "English",
-   "c": "TikTok",
-   "n": "โบกมือทักกล้อง"
-  },
-  {
-   "t": "I'm working on Christmas, and I love it.",
-   "l": "English",
-   "c": "TikTok",
+   "t": "บ้านไหนชอบของหวาน ต้องลองรสนี้ครับ",
+   "l": "ไทย",
+   "c": "ขายบ๊วย",
    "n": "พูดยิ้มๆ"
   },
   {
-   "t": "Today, every customer gets a little surprise.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "surprise = ของเซอร์ไพรส์"
-  },
-  {
-   "t": "Let's see how they react!",
-   "l": "English",
-   "c": "TikTok",
-   "n": "react = มีปฏิกิริยา"
-  },
-  {
-   "t": "Did you see that smile? Worth it!",
-   "l": "English",
-   "c": "TikTok",
-   "n": "worth it = คุ้มค่า"
-  },
-  {
-   "t": "My chicken is wearing a Santa hat.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "พูดหน้านิ่งๆ จะตลก"
-  },
-  {
-   "t": "It's finally Friday, who's joining the live?",
-   "l": "English",
-   "c": "TikTok",
-   "n": "finally = ในที่สุด"
-  },
-  {
-   "t": "Bring your questions, I'll bring the plums.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "ชวนเข้าไลฟ์"
-  },
-  {
-   "t": "Type your city so I can say hi.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "type = พิมพ์"
-  },
-  {
-   "t": "Can everyone hear me okay?",
-   "l": "English",
-   "c": "TikTok",
-   "n": "ใช้ตอนเริ่มไลฟ์"
-  },
-  {
-   "t": "Let me move the light a little.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "จัดไฟตอนไลฟ์"
-  },
-  {
-   "t": "If you just joined, here's what we're doing.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "just joined = เพิ่งเข้ามา"
-  },
-  {
-   "t": "This deal ends when the timer stops.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "deal = โปรโมชัน"
-  },
-  {
-   "t": "Going once, going twice, sold!",
-   "l": "English",
-   "c": "TikTok",
-   "n": "พูดแบบประมูล สนุกๆ"
-  },
-  {
-   "t": "What I thought I'd wear versus reality.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "reality = ความจริง"
-  },
-  {
-   "t": "Turn your sound up for this bite.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "เคี้ยวใกล้ไมค์"
-  },
-  {
-   "t": "I tried it so you don't have to.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "ลองแทนคนดู"
-  },
-  {
-   "t": "Let me show you that again in slow motion.",
-   "l": "English",
-   "c": "TikTok",
-   "n": "slow motion = ภาพช้า"
-  },
-  {
-   "t": "What's one thing you're grateful for this year?",
-   "l": "English",
-   "c": "TikTok",
-   "n": "grateful = ขอบคุณ รู้สึกโชคดี"
-  },
-  {
-   "t": "Tomorrow we get ready for New Year. Stay tuned!",
-   "l": "English",
-   "c": "TikTok",
-   "n": "stay tuned = รอติดตาม"
-  },
-  {
-   "t": "คริสต์มาสทั้งที ชิ้นนี้ผมให้ชิมฟรีครับ",
+   "t": "ขอทวนรายการอีกรอบนะครับ",
    "l": "ไทย",
    "c": "ขายบ๊วย",
-   "n": "ยื่นให้ชิมพร้อมยิ้ม"
+   "n": "พูดก่อนคิดเงิน"
   },
   {
-   "t": "เอาไปต้มซุปซี่โครงหมู อร่อยเลยครับ",
+   "t": "จ่ายเกินมาห้าสิบบาทครับ ผมคืนให้",
    "l": "ไทย",
    "c": "ขายบ๊วย",
-   "n": "แนะนำวิธีกิน"
+   "n": "ยื่นเงินคืน"
   },
   {
-   "t": "ตั้งงบไว้เท่าไหร่ครับ เดี๋ยวผมจัดให้",
-   "l": "ไทย",
-   "c": "ขายบ๊วย",
-   "n": "ถามแบบสุภาพ ไม่กดดัน"
+   "t": "It's a busy Saturday, so let's pick quickly.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "วันเสาร์คนเยอะ"
   },
   {
-   "t": "ผสมหวานครึ่งเค็มครึ่งให้ได้นะครับ",
-   "l": "ไทย",
-   "c": "ขายบ๊วย",
-   "n": "ทำมือแบ่งครึ่ง"
+   "t": "Something sparkly for your New Year photos?",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "sparkly = วิบวับ"
   },
   {
-   "t": "เงินเข้าแล้วครับ เรียบร้อยครับ",
-   "l": "ไทย",
-   "c": "ขายบ๊วย",
-   "n": "พูดหลังเช็กยอดโอน"
+   "t": "Narrow it down to your top three.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "narrow down = คัดให้เหลือ"
   },
   {
-   "t": "อยากได้ชุดเด่นๆ หรือเรียบๆ ครับ",
+   "t": "Solid colors look cleaner on camera.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "solid color = สีพื้น ไม่มีลาย"
+  },
+  {
+   "t": "This cut makes your legs look longer.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "cut = ทรงชุด"
+  },
+  {
+   "t": "The waist is stretchy, so eat all you want!",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "stretchy = ยืดได้"
+  },
+  {
+   "t": "Hook this little clasp at the top first.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "clasp = ตะขอ"
+  },
+  {
+   "t": "Fold the cuffs once, just like this.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "cuffs = ปลายแขนเสื้อ"
+  },
+  {
+   "t": "Hang your jacket on this hook.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "hook = ตะขอแขวน"
+  },
+  {
+   "t": "Someone is still changing, two more minutes.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "บอกให้รอห้องลองชุด"
+  },
+  {
+   "t": "Does the skirt drag on the ground?",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "drag = ลากพื้น"
+  },
+  {
+   "t": "Smooth out the front with your hands.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "ลูบชุดให้เรียบ"
+  },
+  {
+   "t": "Let the scarf hang loose on one side.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "hang loose = ปล่อยหลวมๆ"
+  },
+  {
+   "t": "Look at my hand, not the lens.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "lens = เลนส์กล้อง"
+  },
+  {
+   "t": "Tallest at the back, shortest in front.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "จัดแถวถ่ายรูปหมู่"
+  },
+  {
+   "t": "Squeeze in closer, I can't fit everyone.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "squeeze in = เบียดเข้ามา"
+  },
+  {
+   "t": "Throw some leaves in the air!",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "โปรยใบไม้"
+  },
+  {
+   "t": "Pretend I'm not here and just chat.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "pretend = แกล้งทำเป็น"
+  },
+  {
+   "t": "I took ten, so you can choose the best.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "ถ่ายให้เลือกหลายรูป"
+  },
+  {
+   "t": "It started raining, so I'll add extra time for you.",
+   "l": "English",
+   "c": "เช่าชุด",
+   "n": "ฝนตก แถมเวลาให้"
+  },
+  {
+   "t": "คัดไว้สักสามชุดก่อนครับ แล้วค่อยเลือก",
    "l": "ไทย",
    "c": "เช่าชุด",
-   "n": "ถามก่อนหยิบชุด"
+   "n": "ช่วยคนเลือกไม่ถูก"
   },
   {
-   "t": "สอดแขนซ้ายก่อนนะครับ",
+   "t": "เอวยืดได้ครับ ใส่สบายไม่อึดอัด",
    "l": "ไทย",
    "c": "เช่าชุด",
-   "n": "ช่วยลูกค้าใส่เสื้อ"
+   "n": "ดึงเอวให้ดู"
   },
   {
-   "t": "งานปักตัวนี้ทำมืออยู่หลายสัปดาห์ครับ",
+   "t": "คนสูงอยู่หลัง คนตัวเล็กมาข้างหน้าครับ",
    "l": "ไทย",
    "c": "เช่าชุด",
-   "n": "ชี้ลายปักให้ดู"
+   "n": "จัดแถวรูปหมู่"
   },
   {
-   "t": "เอียงหัวเข้าหากันนิดนึงครับ น่ารักมาก",
+   "t": "ขยับชิดกันอีกนิดครับ ยังไม่ครบทุกคน",
    "l": "ไทย",
    "c": "เช่าชุด",
-   "n": "ใช้กับคู่รักหรือเพื่อน"
+   "n": "ทำมือให้ชิดกัน"
   },
   {
-   "t": "ใส่เล่นต่ออีกหน่อยก็ได้ครับ ไม่มีคิวต่อ",
+   "t": "คุยกันเล่นๆ เลยครับ ไม่ต้องมองกล้อง",
    "l": "ไทย",
    "c": "เช่าชุด",
-   "n": "พูดสบายๆ"
+   "n": "ได้รูปธรรมชาติ"
   },
   {
-   "t": "สุขสันต์วันคริสต์มาสครับ เชิญข้างในเลยครับ",
+   "t": "How was your Christmas?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ทักหลังวันคริสต์มาส"
+  },
+  {
+   "t": "Any big plans for New Year's Eve?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "New Year's Eve = คืนสิ้นปี"
+  },
+  {
+   "t": "Wow, that's a full van! Welcome, everyone!",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ทักกลุ่มที่มารถตู้"
+  },
+  {
+   "t": "Sorry, parking is tight today.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "tight = แคบ ที่น้อย"
+  },
+  {
+   "t": "Back up slowly, a little more, stop!",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "back up = ถอยรถ"
+  },
+  {
+   "t": "The line moves fast, I promise.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "line = แถว คิว"
+  },
+  {
+   "t": "Here's your number, I'll call you soon.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ยื่นบัตรคิว"
+  },
+  {
+   "t": "Let's get you out of the wind.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "พาหลบลม"
+  },
+  {
+   "t": "Stretch your legs, you've been sitting for hours.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ยืดเส้นยืดสาย"
+  },
+  {
+   "t": "Are you two old friends?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ชวนคุย"
+  },
+  {
+   "t": "You remind me of my cousin!",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "remind = ทำให้นึกถึง"
+  },
+  {
+   "t": "I love your jacket, where did you get it?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ชมเสื้อ"
+  },
+  {
+   "t": "What do you do back home?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ถามเรื่องงาน"
+  },
+  {
+   "t": "Do you grow anything at home?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ชวนคุยเรื่องปลูกต้นไม้"
+  },
+  {
+   "t": "Those mountains over there are near Myanmar.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ชี้ไปที่ภูเขา"
+  },
+  {
+   "t": "Try saying \"aroi\", it means delicious.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "สอนคำไทยคำแรก"
+  },
+  {
+   "t": "Careful, that cup is hot.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "เตือนตอนส่งแก้ว"
+  },
+  {
+   "t": "Did your friend go to the restroom?",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "ถามเมื่อหาเพื่อนไม่เจอ"
+  },
+  {
+   "t": "Let me turn the music down a bit.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "turn down = เบาเสียง"
+  },
+  {
+   "t": "See you next year! That's only six days away.",
+   "l": "English",
+   "c": "ทักลูกค้า",
+   "n": "มุกช่วงสิ้นปี เหลือหกวัน"
+  },
+  {
+   "t": "คริสต์มาสที่ผ่านมาไปไหนมาบ้างครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า",
-   "n": "ผายมือเชิญ"
+   "n": "ชวนคุยหลังวันหยุด"
   },
   {
-   "t": "วันนี้เปิดปกติครับ เดินเล่นได้เลย",
+   "t": "ถอยมาได้อีกครับ อีกนิด พอแล้วครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า",
-   "n": "ตอบคนถามว่าเปิดไหม"
+   "n": "ทำมือโบกรถ"
   },
   {
-   "t": "ระวังหัวนะครับ กิ่งไม้ตรงนี้เตี้ย",
+   "t": "นี่บัตรคิวครับ ถึงแล้วผมเรียกนะครับ",
    "l": "ไทย",
    "c": "ทักลูกค้า",
-   "n": "ชี้กิ่งไม้"
+   "n": "ยื่นบัตรคิว"
   },
   {
-   "t": "ตรงไปจนเจอสะพาน แล้วจะเห็นเลยครับ",
+   "t": "แก้วร้อนนะครับ ค่อยๆ จับ",
    "l": "ไทย",
    "c": "ทักลูกค้า",
-   "n": "ทำมือบอกทาง"
+   "n": "เตือนตอนส่งแก้ว"
   },
   {
-   "t": "ของครบไหมครับ โทรศัพท์ กุญแจ กระเป๋าเงิน",
+   "t": "เจอกันปีหน้านะครับ อีกแค่หกวันเอง",
    "l": "ไทย",
    "c": "ทักลูกค้า",
-   "n": "ถามก่อนลูกค้ากลับ"
+   "n": "พูดขำๆ ตอนลา"
   },
   {
-   "t": "สุขสันต์วันคริสต์มาสจากผมกับต้นบ๊วยครับ",
-   "l": "ไทย",
+   "t": "Christmas is over, but the garden is still packed.",
+   "l": "English",
    "c": "TikTok",
-   "n": "โบกมือทักกล้อง"
+   "n": "packed = คนแน่น"
   },
   {
-   "t": "วันนี้ไก่ผมใส่หมวกซานต้าด้วยครับ",
-   "l": "ไทย",
+   "t": "Come spend a crazy Saturday with me.",
+   "l": "English",
    "c": "TikTok",
-   "n": "พูดหน้านิ่งๆ จะตลก"
+   "n": "crazy = วุ่นๆ"
   },
   {
-   "t": "วันศุกร์แล้วครับ คืนนี้ใครเข้าไลฟ์บ้าง",
-   "l": "ไทย",
+   "t": "We ran out of parking by ten a.m.",
+   "l": "English",
    "c": "TikTok",
-   "n": "ยกมือชวน"
+   "n": "ran out of = หมด"
   },
   {
-   "t": "ได้ยินเสียงผมชัดไหมครับทุกคน",
-   "l": "ไทย",
+   "t": "I haven't sat down since this morning!",
+   "l": "English",
    "c": "TikTok",
-   "n": "ใช้ตอนเริ่มไลฟ์"
+   "n": "ยังไม่ได้นั่งเลย"
   },
   {
-   "t": "ปีนี้อยากขอบคุณใครที่สุดครับ พิมพ์มาเลย",
+   "t": "Six days left, what's still on your list?",
+   "l": "English",
+   "c": "TikTok",
+   "n": "ใกล้สิ้นปี"
+  },
+  {
+   "t": "Let's look back at our year together.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "look back = มองย้อนกลับไป"
+  },
+  {
+   "t": "In June, these branches were full of green leaves.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "เล่าเรื่องต้นบ๊วย"
+  },
+  {
+   "t": "This was my very first video. So awkward!",
+   "l": "English",
+   "c": "TikTok",
+   "n": "awkward = เก้ๆ กังๆ"
+  },
+  {
+   "t": "My biggest lesson this year? Be patient.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "lesson = บทเรียน"
+  },
+  {
+   "t": "Next year I want to plant more trees.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "plant = ปลูก"
+  },
+  {
+   "t": "Help me name this new flavor.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "name = ตั้งชื่อ"
+  },
+  {
+   "t": "The funniest comment wins a jar.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "คอมเมนต์ตลกสุดได้รางวัล"
+  },
+  {
+   "t": "Challenge: eat one without making a face!",
+   "l": "English",
+   "c": "TikTok",
+   "n": "making a face = ทำหน้าเบ้"
+  },
+  {
+   "t": "I lasted three seconds. Your turn!",
+   "l": "English",
+   "c": "TikTok",
+   "n": "lasted = ทนได้"
+  },
+  {
+   "t": "Wait, who ate my last plum?",
+   "l": "English",
+   "c": "TikTok",
+   "n": "ทำหน้าตกใจ"
+  },
+  {
+   "t": "Expectation: calm farm life. Reality: this.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "expectation = ที่คิดไว้"
+  },
+  {
+   "t": "Let me flip the camera around.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "flip = สลับกล้อง"
+  },
+  {
+   "t": "Oops, my thumb was on the lens.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "thumb = นิ้วโป้ง"
+  },
+  {
+   "t": "Real farmers have dirty boots like these.",
+   "l": "English",
+   "c": "TikTok",
+   "n": "ก้มกล้องให้ดูรองเท้า"
+  },
+  {
+   "t": "My battery is dying, so I'll be quick!",
+   "l": "English",
+   "c": "TikTok",
+   "n": "battery is dying = แบตจะหมด"
+  },
+  {
+   "t": "วันเสาร์ที่สวนวุ่นแค่ไหน มาดูกันครับ",
    "l": "ไทย",
    "c": "TikTok",
-   "n": "พูดช้าๆ อบอุ่น"
+   "n": "พูดเปิดคลิป"
+  },
+  {
+   "t": "ปีนี้ผมได้บทเรียนเรื่องความอดทนครับ",
+   "l": "ไทย",
+   "c": "TikTok",
+   "n": "พูดช้าๆ จริงใจ"
+  },
+  {
+   "t": "ช่วยผมตั้งชื่อรสใหม่หน่อยครับ",
+   "l": "ไทย",
+   "c": "TikTok",
+   "n": "ชวนคอมเมนต์"
+  },
+  {
+   "t": "กินบ๊วยห้ามทำหน้าเบ้ ใครทำได้บ้างครับ",
+   "l": "ไทย",
+   "c": "TikTok",
+   "n": "ท้าคนดู"
+  },
+  {
+   "t": "แบตจะหมดแล้วครับ ขอพูดเร็วๆ นะ",
+   "l": "ไทย",
+   "c": "TikTok",
+   "n": "ทำท่ารีบ"
   }
  ]
 }
